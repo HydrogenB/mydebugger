@@ -1,8 +1,8 @@
 /**
  * © 2025 MyDebugger Contributors – MIT License
  */
-import { deviceTraceHandler } from './probe-engine/deviceTraceLib.js';
-import deviceProfiles from './probe-engine/deviceProfiles.js';
+import { deviceTraceHandler } from './_probe-engine/deviceTraceLib.js';
+import deviceProfiles from './_probe-engine/deviceProfiles.js';
 
 export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');

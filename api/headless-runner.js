@@ -1,8 +1,8 @@
 /**
  * © 2025 MyDebugger Contributors – MIT License
  */
-import { puppeteerProbeHandler } from './probe-engine/puppeteerProbeLib.js';
-import { runMultipleScenarios } from './probe-engine/runScenario.js';
+import { puppeteerProbeHandler } from './_probe-engine/puppeteerProbeLib.js';
+import { runMultipleScenarios } from './_probe-engine/runScenario.js';
 
 export default async function handler(req, res) {
   const { type } = req.body || {};
