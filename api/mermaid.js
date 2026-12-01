@@ -13,7 +13,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import chromium from '@sparticuz/chromium';
 import puppeteer from 'puppeteer-core';
-import { errorSvg, parseRequest } from './_mermaidShared.js';
+import { errorSvg, normalizeQuadrantPoints, parseRequest } from './_mermaidShared.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 
@@ -80,7 +80,7 @@ export const render = async ({ code, format, theme }) => {
       await window.mermaid.parse(src);
       const out = await window.mermaid.render('diagram', src);
       return out.svg;
-    }, code, theme, FONT_STACK);
+    }, normalizeQuadrantPoints(code), theme, FONT_STACK);
     if (format === 'svg') return { type: 'image/svg+xml; charset=utf-8', body: svg };
     await page.setContent(`<!doctype html><html><head><style>${css}</style></head><body style="margin:0;display:inline-block;background:${theme === 'dark' ? '#333' : '#fff'}">${svg}</body></html>`);
     await page.evaluate(() => document.fonts.ready);

@@ -35,3 +35,17 @@ export const errorSvg = (message) => {
     + lines.map((l, i) => `<text x="16" y="${48 + i * 18}" font-family="monospace" font-size="12" fill="#7f1d1d">${escapeXml(l)}</text>`).join('')
     + '</svg>';
 };
+
+/**
+ * Mermaid's quadrantChart lexer (11.x and 12.x) accepts point coordinates only as 0, 1 or 0.ddd and
+ * rejects equal values written as 1.0, .5, 0. or 00.5. For rendering, rewrite such in-range values to
+ * the accepted form; out-of-range values are left alone so Mermaid still reports them.
+ */
+export const normalizeQuadrantPoints = (src) => {
+  if (!/^\s*(?:%%[^\n]*\n\s*)*quadrantChart\b/.test(src)) return src;
+  const fix = (v) => {
+    const n = Number(v);
+    return Number.isFinite(n) && n >= 0 && n <= 1 ? String(n) : v;
+  };
+  return src.replace(/(:\s*\[\s*)([\d.]+)(\s*,\s*)([\d.]+)(\s*\])/g, (m, a, x, b, y, c) => `${a}${fix(x)}${b}${fix(y)}${c}`);
+};
