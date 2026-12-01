@@ -391,7 +391,7 @@ const ClickJackingValidator: React.FC = () => {
                   <div className="mt-4">
                     <button
                       type="button"
-                      className="text-sm text-blue-600 hover:underline"
+                      className="text-sm text-blue-600 hover:underline dark:text-blue-400"
                       onClick={() => setShowHeaders((v) => !v)}
                     >
                       {showHeaders ? 'Hide Raw Headers' : 'Show Raw Headers'}
@@ -414,7 +414,7 @@ const ClickJackingValidator: React.FC = () => {
                     <div className="mb-3 text-sm text-gray-600 dark:text-gray-400">
                       We try to embed the URL below. If the frame refuses to load, clickjacking protection is working.
                     </div>
-                    <div className="relative rounded-xl overflow-hidden border border-gray-300 dark:border-gray-600 bg-white" style={{height: '400px'}}>
+                    <div className="relative rounded-xl overflow-hidden border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800" style={{height: '400px'}}>
                       {loading ? (
                         <div className="flex items-center justify-center h-full bg-gray-50 dark:bg-gray-800">
                           <LoadingSpinner />

@@ -35,7 +35,7 @@ function CompareSlider({ before, after }: { before: string; after: string }) {
         className="absolute inset-0 block w-full h-full object-contain"
         style={{ clipPath: `inset(0 ${100 - pos}% 0 0)` }}
       />
-      <div className="absolute inset-y-0 w-0.5 bg-white shadow" style={{ left: `${pos}%` }} aria-hidden />
+      <div /* darkmode-keep-light */ className="absolute inset-y-0 w-0.5 bg-white shadow" style={{ left: `${pos}%` }} aria-hidden />
       <input
         type="range"
         min={0}

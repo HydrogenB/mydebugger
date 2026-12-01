@@ -228,7 +228,7 @@ const JwtDecoder: React.FC = () => {
       case 'header': return 'text-blue-600 dark:text-blue-400';
       case 'payload': return 'text-purple-600 dark:text-purple-400';
       case 'signature': return 'text-red-600 dark:text-red-400';
-      default: return 'text-gray-600';
+      default: return 'text-gray-600 dark:text-gray-400';
     }
   };
 

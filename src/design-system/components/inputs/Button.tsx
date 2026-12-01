@@ -173,7 +173,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         return 'bg-cyan-500 hover:bg-cyan-600 text-white focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-cyan-500 active:bg-cyan-700 active:scale-[0.98] transition-transform duration-100 motion-reduce:transform-none';
       }
       if (variant === 'light') {
-        return 'bg-gray-100 hover:bg-gray-200 text-gray-800 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-gray-300 active:bg-gray-300 active:scale-[0.98] transition-transform duration-100 motion-reduce:transform-none';
+        return 'bg-gray-100 hover:bg-gray-200 text-gray-800 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-gray-300 active:bg-gray-300 active:scale-[0.98] transition-transform duration-100 motion-reduce:transform-none dark:bg-gray-800 dark:text-gray-200';
       }
       if (variant === 'dark') {
         return 'bg-gray-800 hover:bg-gray-900 text-white focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-gray-700 active:bg-black active:scale-[0.98] transition-transform duration-100 motion-reduce:transform-none';

@@ -82,7 +82,7 @@ const TermsOfService: React.FC = () => {
               <strong>MyDebugger</strong> is a comprehensive development tools platform designed to provide developers with essential utilities for debugging, code analysis, and development workflow optimization. Our platform offers over 50 specialized tools including JWT token decoders, QR code generators, code formatters, regex testers, and performance monitoring utilities.
             </p>
             <p>
-              These Terms of Service govern your access to and use of the MyDebugger website located at <a href="https://mydebugger.vercel.app" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">https://mydebugger.vercel.app</a> and all associated tools, services, and content (collectively, the "Service").
+              These Terms of Service govern your access to and use of the MyDebugger website located at <a href="https://mydebugger.vercel.app" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline dark:text-blue-400">https://mydebugger.vercel.app</a> and all associated tools, services, and content (collectively, the "Service").
             </p>
             <p>
               By accessing or using any part of the Service, you agree to be bound by these Terms. If you do not agree to all the terms and conditions of this agreement, then you may not access the website or use any services.
@@ -251,8 +251,8 @@ const TermsOfService: React.FC = () => {
             </p>
             <div className="bg-gray-50 dark:bg-gray-800 p-4 rounded-lg">
               <ul className="space-y-2">
-                <li><strong>GitHub Issues:</strong> <a href="https://github.com/HydrogenB/mydebugger/issues" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">https://github.com/HydrogenB/mydebugger/issues</a></li>
-                <li><strong>Repository:</strong> <a href="https://github.com/HydrogenB/mydebugger" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">https://github.com/HydrogenB/mydebugger</a></li>
+                <li><strong>GitHub Issues:</strong> <a href="https://github.com/HydrogenB/mydebugger/issues" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline dark:text-blue-400">https://github.com/HydrogenB/mydebugger/issues</a></li>
+                <li><strong>Repository:</strong> <a href="https://github.com/HydrogenB/mydebugger" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline dark:text-blue-400">https://github.com/HydrogenB/mydebugger</a></li>
               </ul>
             </div>
           </section>

@@ -103,7 +103,7 @@ export function PreRenderingTesterView({
             Fetch
           </Button>
         </div>
-        {error && <div className="text-red-600" aria-live="polite">{error}</div>}
+        {error && <div className="text-red-600 dark:text-red-400" aria-live="polite">{error}</div>}
       </div>
 
       {results.length > 0 && (

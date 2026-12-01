@@ -65,11 +65,11 @@ export const InspectorPane: React.FC = () => {
 
   // Get security score color based on score value
   const getSecurityScoreColor = (score: number): string => {
-    if (score >= 90) return "bg-green-100 text-green-800";
-    if (score >= 80) return "bg-green-50 text-green-600";
-    if (score >= 60) return "bg-yellow-100 text-yellow-800";
-    if (score >= 40) return "bg-orange-100 text-orange-800";
-    return "bg-red-100 text-red-800";
+    if (score >= 90) return "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300";
+    if (score >= 80) return "bg-green-50 text-green-600 dark:bg-green-900/20 dark:text-green-400";
+    if (score >= 60) return "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300";
+    if (score >= 40) return "bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-300";
+    return "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300";
   };
   
   // Security Score Visualization Component
@@ -226,7 +226,7 @@ export const InspectorPane: React.FC = () => {
       case 'header': return 'text-blue-600 dark:text-blue-400';
       case 'payload': return 'text-purple-600 dark:text-purple-400';
       case 'signature': return 'text-red-600 dark:text-red-400';
-      default: return 'text-gray-600';
+      default: return 'text-gray-600 dark:text-gray-400';
     }
   };
   

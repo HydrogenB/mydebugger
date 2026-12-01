@@ -133,7 +133,7 @@ const UrlEncoder: React.FC = () => {
       
       <div className="container mx-auto px-4 py-8">
         <h1 className="text-3xl font-bold mb-2">URL Encoder/Decoder</h1>
-        <p className="text-gray-600 mb-8">
+        <p className="text-gray-600 mb-8 dark:text-gray-400">
           Safely encode or decode URL components and query parameters.
         </p>
         
@@ -235,7 +235,7 @@ const UrlEncoder: React.FC = () => {
                     'px-3 py-1 rounded-md text-sm transition',
                     output
                       ? 'bg-primary-500 text-white hover:bg-primary-600'
-                      : 'bg-gray-100 text-gray-400 cursor-not-allowed',
+                      : 'bg-gray-100 text-gray-400 cursor-not-allowed dark:bg-gray-800',
                   )}
                 >
                   {copied ? '✓ Copied!' : 'Copy'}
@@ -247,8 +247,8 @@ const UrlEncoder: React.FC = () => {
                   className={clsx(
                     'px-3 py-1 rounded-md text-sm transition',
                     input || output
-                      ? 'bg-gray-200 hover:bg-gray-300 text-gray-800'
-                      : 'bg-gray-100 text-gray-400 cursor-not-allowed',
+                      ? 'bg-gray-200 hover:bg-gray-300 text-gray-800 dark:bg-gray-700 dark:text-gray-200'
+                      : 'bg-gray-100 text-gray-400 cursor-not-allowed dark:bg-gray-800',
                   )}
                 >
                   Reset
@@ -267,10 +267,10 @@ const UrlEncoder: React.FC = () => {
         </div>
         
         {/* Examples */}
-        <div className="mt-8 border-t border-gray-200 pt-6">
+        <div className="mt-8 border-t border-gray-200 pt-6 dark:border-gray-700">
           <h2 className="text-xl font-semibold mb-4">Examples</h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div className="bg-white p-4 rounded-md border border-gray-200">
+            <div className="bg-white p-4 rounded-md border border-gray-200 dark:bg-gray-800 dark:border-gray-700">
               <h3 className="font-medium mb-2">Common URL Characters to Encode</h3>
               <table className="w-full text-sm">
                 <thead>
@@ -303,22 +303,22 @@ const UrlEncoder: React.FC = () => {
                 </tbody>
               </table>
             </div>
-            <div className="bg-white p-4 rounded-md border border-gray-200">
+            <div className="bg-white p-4 rounded-md border border-gray-200 dark:bg-gray-800 dark:border-gray-700">
               <h3 className="font-medium mb-2">Sample URL Parameters</h3>
               <div className="mb-4">
                 <p className="text-sm mb-1 font-medium">Original:</p>
-                <div className="bg-gray-50 p-2 rounded text-sm font-mono break-all">
+                <div className="bg-gray-50 p-2 rounded text-sm font-mono break-all dark:bg-gray-800/60">
                   name=John Doe&query=search term&lang=en-US
                 </div>
               </div>
               <div>
                 <p className="text-sm mb-1 font-medium">Encoded:</p>
-                <div className="bg-gray-50 p-2 rounded text-sm font-mono break-all">
+                <div className="bg-gray-50 p-2 rounded text-sm font-mono break-all dark:bg-gray-800/60">
                   name%3DJohn%20Doe%26query%3Dsearch%20term%26lang%3Den-US
                 </div>
               </div>
             </div>
-            <div className="bg-white p-4 rounded-md border border-gray-200">
+            <div className="bg-white p-4 rounded-md border border-gray-200 dark:bg-gray-800 dark:border-gray-700">
               <h3 className="font-medium mb-2">Try It</h3>
               <ul className="space-y-2 text-sm">
                 {[
@@ -329,7 +329,7 @@ const UrlEncoder: React.FC = () => {
                   <li key={ex}>
                     <button
                       type="button"
-                      className="underline text-blue-600 hover:text-blue-800"
+                      className="underline text-blue-600 hover:text-blue-800 dark:text-blue-400"
                       onClick={() => setInput(ex)}
                     >
                       {ex}
@@ -342,9 +342,9 @@ const UrlEncoder: React.FC = () => {
         </div>
         
         {/* Methods Comparison */}
-        <div className="mt-8 border-t border-gray-200 pt-6">
+        <div className="mt-8 border-t border-gray-200 pt-6 dark:border-gray-700">
           <h2 className="text-xl font-semibold mb-4">Encoding Methods Compared</h2>
-          <div className="bg-white p-4 rounded-md border border-gray-200">
+          <div className="bg-white p-4 rounded-md border border-gray-200 dark:bg-gray-800 dark:border-gray-700">
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b">
@@ -375,9 +375,9 @@ const UrlEncoder: React.FC = () => {
         </div>
         
         {/* Learn More Section */}
-        <div className="mt-8 border-t border-gray-200 pt-6">
+        <div className="mt-8 border-t border-gray-200 pt-6 dark:border-gray-700">
           <h2 className="text-xl font-semibold mb-4">Learn More</h2>
-          <div className="bg-white p-4 rounded-md border border-gray-200">
+          <div className="bg-white p-4 rounded-md border border-gray-200 dark:bg-gray-800 dark:border-gray-700">
             <p className="mb-2">
               URL encoding converts characters into a format that can be safely transmitted over the Internet.
               Characters not allowed in URLs are replaced with a '%' followed by two hexadecimal digits.
@@ -385,7 +385,7 @@ const UrlEncoder: React.FC = () => {
             <p className="mb-2">
               When to use URL encoding:
             </p>
-            <ul className="list-disc pl-5 text-gray-700">
+            <ul className="list-disc pl-5 text-gray-700 dark:text-gray-300">
               <li className="mb-1">Query parameters in URLs</li>
               <li className="mb-1">Form submissions with special characters</li>
               <li className="mb-1">Storing data that may contain reserved characters</li>
@@ -405,22 +405,22 @@ const UrlEncoder: React.FC = () => {
         </div>
         
         {/* Related Tools */}
-        <div className="mt-8 border-t border-gray-200 pt-6">
+        <div className="mt-8 border-t border-gray-200 pt-6 dark:border-gray-700">
           <h2 className="text-xl font-semibold mb-4">Related Tools</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <a
               href="/jwt"
-              className="bg-white p-4 rounded-md border border-gray-200 hover:shadow-md transition"
+              className="bg-white p-4 rounded-md border border-gray-200 hover:shadow-md transition dark:bg-gray-800 dark:border-gray-700"
             >
               <h3 className="font-medium text-lg mb-1">JWT Decoder</h3>
-              <p className="text-gray-600">Decode and verify JSON Web Tokens (JWT) instantly.</p>
+              <p className="text-gray-600 dark:text-gray-400">Decode and verify JSON Web Tokens (JWT) instantly.</p>
             </a>
             <a
               href="/headers"
-              className="bg-white p-4 rounded-md border border-gray-200 hover:shadow-md transition"
+              className="bg-white p-4 rounded-md border border-gray-200 hover:shadow-md transition dark:bg-gray-800 dark:border-gray-700"
             >
               <h3 className="font-medium text-lg mb-1">HTTP Headers Analyzer</h3>
-              <p className="text-gray-600">Analyze and understand HTTP request/response headers.</p>
+              <p className="text-gray-600 dark:text-gray-400">Analyze and understand HTTP request/response headers.</p>
             </a>
           </div>
         </div>

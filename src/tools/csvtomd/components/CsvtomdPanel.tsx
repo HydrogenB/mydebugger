@@ -85,7 +85,7 @@ export function CsvtomdView({
               ))}
             </div>
           )}
-          {error && <div className="text-red-600 text-sm">{error}</div>}
+          {error && <div className="text-red-600 text-sm dark:text-red-400">{error}</div>}
         </div>
         <div className={`${TOOL_PANEL_CLASS.replace('p-6', 'p-4')} space-y-2`}>
           {markdown ? (
@@ -97,12 +97,12 @@ export function CsvtomdView({
                   Download
                 </Button>
                 {copyStatus === 'success' && (
-                  <span role="status" className="text-xs text-green-600">
+                  <span role="status" className="text-xs text-green-600 dark:text-green-400">
                     Copied to clipboard.
                   </span>
                 )}
                 {copyStatus === 'error' && (
-                  <span role="status" className="text-xs text-red-600">
+                  <span role="status" className="text-xs text-red-600 dark:text-red-400">
                     Could not copy to clipboard.
                   </span>
                 )}

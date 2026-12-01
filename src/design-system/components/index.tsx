@@ -40,7 +40,7 @@ export const Button: React.FC<ButtonProps> = ({
     primary: 'btn-gradient',
     secondary: 'bg-gray-600 text-white hover:bg-gray-700',
     outline: 'chip-outline bg-transparent text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-800/40',
-    link: 'bg-transparent text-blue-600 hover:underline p-0',
+    link: 'bg-transparent text-blue-600 hover:underline p-0 dark:text-blue-400',
   };
   
   const styles = [

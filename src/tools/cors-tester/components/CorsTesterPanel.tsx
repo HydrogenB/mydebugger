@@ -208,7 +208,7 @@ export function CorsTesterView({
                       'access-control-allow-credentials': 'credentials',
                     };
                     const mismatchKey = keyMap[k] || '';
-                    const highlight = mismatchKey && mismatches[mismatchKey] ? 'text-red-600' : '';
+                    const highlight = mismatchKey && mismatches[mismatchKey] ? 'text-red-600 dark:text-red-400' : '';
                     const rowClass = mismatchKey && mismatches[mismatchKey] ? 'bg-red-50 dark:bg-red-900/20' : '';
                     return (
                       <React.Fragment key={k}>
@@ -217,7 +217,7 @@ export function CorsTesterView({
                           <td className={`px-2 py-1 ${highlight}`}>{v ?? '-'}</td>
                         </tr>
                         {mismatchKey && mismatches[mismatchKey] && (
-                          <tr className="bg-red-50 text-xs text-red-600">
+                          <tr className="bg-red-50 text-xs text-red-600 dark:bg-red-900/20 dark:text-red-400">
                             <td colSpan={2} className="px-2 py-1">{guides[mismatchKey]}</td>
                           </tr>
                         )}
@@ -228,7 +228,7 @@ export function CorsTesterView({
               </table>
               </div>
               {blockedBrowsers.length > 0 && (
-                <div className="mt-2 text-sm text-red-700">
+                <div className="mt-2 text-sm text-red-700 dark:text-red-300">
                   Blocked browsers: {blockedBrowsers.join(', ')}
                 </div>
               )}
