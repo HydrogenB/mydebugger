@@ -147,6 +147,16 @@ export interface TabPanelProps {
  * </TabGroup>
  * ```
  */
+/** Every Tab below `nodes`, looking through wrapper elements but not into panels. */
+const findTabs = (nodes: React.ReactNode, acc: React.ReactElement<TabItemProps>[] = []): React.ReactElement<TabItemProps>[] => {
+  React.Children.forEach(nodes, (child) => {
+    if (!React.isValidElement(child)) return;
+    if (child.type === Tab) acc.push(child as React.ReactElement<TabItemProps>);
+    else if (child.type !== TabPanel) findTabs((child.props as { children?: React.ReactNode }).children, acc);
+  });
+  return acc;
+};
+
 export const TabGroup: React.FC<TabGroupProps> = ({
   id = 'tab-group',
   defaultTab,
@@ -160,17 +170,8 @@ export const TabGroup: React.FC<TabGroupProps> = ({
   onChange,
 }) => {
   // Find the ID of the first non-disabled tab for the default tab
-  const getFirstEnabledTabId = (): string | undefined => {
-    let firstTabId: string | undefined;
-  
-    React.Children.forEach(children, (child) => {
-      if (React.isValidElement(child) && child.type === Tab && !child.props.disabled && !firstTabId) {
-        firstTabId = child.props.id;
-      }
-    });
-  
-    return firstTabId;
-  };
+  const getFirstEnabledTabId = (): string | undefined =>
+    findTabs(children).find((t) => !t.props.disabled)?.props.id;
 
   // Initialize active tab state
   const [internalActiveTab, setInternalActiveTab] = useState<string>(() => {
@@ -208,18 +209,17 @@ export const TabGroup: React.FC<TabGroupProps> = ({
     alignment
   };
 
-  // Filter and organize children into tabs and panels
-  const tabs: React.ReactElement[] = [];
-  const panels: React.ReactElement[] = [];
-  
-  React.Children.forEach(children, (child) => {
-    if (!React.isValidElement(child)) return;
-    
-    if (child.type === Tab) {
-      tabs.push(child);
-    } else if (child.type === TabPanel) {
-      panels.push(child);
+  // Tabs go in the tab list (even when wrapped, e.g. in a styled <div>); panels and any other
+  // content (e.g. a wizard step rendered next to its tabs) go below it, in order.
+  const tabs = findTabs(children).map((t, i) => React.cloneElement(t, { key: t.key ?? t.props.id ?? i }));
+  const panels: React.ReactNode[] = [];
+  React.Children.forEach(children, (child, i) => {
+    if (!React.isValidElement(child)) {
+      if (child !== null && child !== undefined && child !== false) panels.push(child);
+      return;
     }
+    if (child.type === Tab || (child.type !== TabPanel && findTabs(child.props.children).length)) return;
+    panels.push(React.cloneElement(child, { key: child.key ?? i }));
   });
 
   // Tab list classes based on variant and alignment
