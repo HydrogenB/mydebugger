@@ -2,7 +2,20 @@
  * © 2026 MyDebugger Contributors – MIT License
  */
 import { aiInstructions, editorLink, imageLink, readLinkHash } from '../src/tools/mermaid-editor/lib';
-import { errorSvg, MAX_CODE, parseRequest } from '../api/_mermaidShared';
+import { errorSvg, MAX_CODE, normalizeQuadrantPoints, parseRequest } from '../api/_mermaidShared';
+
+describe('quadrant point normalisation (works around Mermaid lexer)', () => {
+  test('equal in-range values are rewritten to the accepted 0 / 1 / 0.ddd form', () => {
+    const src = 'quadrantChart\n title T\n A: [1.0, 1.00]\n B: [.5, 0.]\n C: [00.5, 0.25]';
+    expect(normalizeQuadrantPoints(src)).toBe('quadrantChart\n title T\n A: [1, 1]\n B: [0.5, 0]\n C: [0.5, 0.25]');
+  });
+
+  test('out-of-range values and other diagram types are left alone', () => {
+    expect(normalizeQuadrantPoints('quadrantChart\n A: [1.5, 10.0]')).toBe('quadrantChart\n A: [1.5, 10.0]');
+    expect(normalizeQuadrantPoints('flowchart LR\n A: [1.0, 1.0]')).toBe('flowchart LR\n A: [1.0, 1.0]');
+    expect(normalizeQuadrantPoints('%% note\nquadrantChart\n A: [1.0, 0.5]')).toBe('%% note\nquadrantChart\n A: [1, 0.5]');
+  });
+});
 
 const ORIGIN = 'https://mydebugger.vercel.app';
 const TRICKY = 'flowchart LR\n  %% a & b + c # d 100%\n  A["มีแล้ว?"] -->|ใช่| B';

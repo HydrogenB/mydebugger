@@ -48,6 +48,7 @@ import {
   stripFences,
   THEMES,
 } from './lib';
+import { normalizeQuadrantPoints } from '../../../api/_mermaidShared';
 
 interface View {
   x: number;
@@ -107,7 +108,8 @@ const mermaidConfig = (theme: MermaidTheme, extra: Record<string, unknown> = {})
 // eslint-disable-next-line no-control-regex
 const CONTROL = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g;
 const INVISIBLE = /[\u200B-\u200D\u2060\u00AD]|(?!^)\uFEFF/g;
-const renderSource = (src: string) => src.replace(/^\uFEFF/, '').replace(CONTROL, '');
+const renderSource = (src: string) =>
+  normalizeQuadrantPoints(src.replace(/^\uFEFF/, '').replace(CONTROL, ''));
 const MIN_PREVIEW = 320;
 
 const initDiagrams = () => {
