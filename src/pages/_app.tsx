@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
-import { bindBasicWebVitals, bindCopyTracking, bindErrorTracking, bindGlobalClickTracking, bindScrollDepthTracking, captureAndStoreUtmParams, initAnalytics, trackPageView, updateUserProperties } from '../lib/analytics';
+import { bindBasicWebVitals, bindCopyTracking, bindErrorTracking, bindGlobalClickTracking, bindScrollDepthTracking, captureAndStoreUtmParams, initAnalytics, syncPrivateRouteOptOut, trackPageView, updateUserProperties } from '../lib/analytics';
 import { useTheme } from '../design-system/context/ThemeContext';
 import { useTranslation } from '../context/TranslationContext';
 
@@ -21,6 +21,7 @@ export default function AnalyticsBridge() {
 
   // Track route changes (SPA page_view)
   useEffect(() => {
+    syncPrivateRouteOptOut(location.pathname);
     trackPageView(location.pathname + location.search, document.title);
     bindScrollDepthTracking(location.pathname + location.search);
   }, [location.pathname, location.search]);

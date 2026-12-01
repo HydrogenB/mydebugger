@@ -12,6 +12,10 @@ import Header from "./layout/Header";
 import { AppRoutes } from "./app/routes";
 import Footer from "./layout/Footer";
 import AnalyticsBridge from "./pages/_app";
+import { isPrivateRoute } from "./lib/privateRoutes";
+
+const dropPrivate = <T extends { url: string }>(event: T): T | null =>
+  isPrivateRoute(new URL(event.url).pathname) ? null : event;
 
 function App() {
   return (
@@ -28,8 +32,8 @@ function App() {
             </main>
             <Footer />
           </div>
-          <SpeedInsights />
-          <Analytics />
+          <SpeedInsights beforeSend={dropPrivate} />
+          <Analytics beforeSend={dropPrivate} />
         </Router>
       </TranslationProvider>
     </ThemeProvider>

@@ -16,6 +16,8 @@ export type AnalyticsEventParams = Record<string, unknown> & {
   page_location?: string;
 };
 
+import { isPrivateRoute } from './privateRoutes';
+
 let isAnalyticsInitialized = false;
 let isClickListenerBound = false;
 let isCopyListenerBound = false;
@@ -59,8 +61,14 @@ export const initAnalytics = (): void => {
   isAnalyticsInitialized = true;
 };
 
+/** GA's own opt-out flag also stops enhanced-measurement events that bypass logEvent. */
+export const syncPrivateRouteOptOut = (path = window.location.pathname): void => {
+  const id = getMeasurementId();
+  if (id) (window as unknown as Record<string, boolean>)[`ga-disable-${id}`] = isPrivateRoute(path);
+};
+
 export const logEvent = (eventName: string, params: AnalyticsEventParams = {}): void => {
-  if (!window.gtag) return;
+  if (!window.gtag || isPrivateRoute()) return;
   const merged = { ...getStoredUtmParams(), ...params } as AnalyticsEventParams;
   window.gtag('event', eventName, merged);
 };

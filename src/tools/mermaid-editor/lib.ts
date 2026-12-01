@@ -1,36 +1,88 @@
 /**
  * © 2026 MyDebugger Contributors – MIT License
  */
-import { compressToEncodedURIComponent, decompressFromEncodedURIComponent } from 'lz-string';
 
 export type MermaidTheme = 'default' | 'dark' | 'forest' | 'neutral';
 export const THEMES: MermaidTheme[] = ['default', 'dark', 'forest', 'neutral'];
 
-export interface EditorState {
+export interface Diagram {
+  id: string;
+  name: string;
+  /** true once the user renamed it; until then the name follows the code. */
+  customName: boolean;
   code: string;
   theme: MermaidTheme;
+  updatedAt: number;
 }
 
-const HASH_PREFIX = '#lz:';
+// shortcut: localStorage caps at ~5 MB per origin; move to IndexedDB if people keep hundreds of large diagrams.
+export const STORAGE_KEY = 'mydebugger.mermaid-editor.v1';
 
-/** Encodes editor state into a URL hash so a diagram can be shared without a server. */
-export const encodeState = (state: EditorState): string =>
-  HASH_PREFIX + compressToEncodedURIComponent(JSON.stringify(state));
-
-/** Decodes a URL hash; returns null for anything that is not a valid editor state. */
-export const decodeState = (hash: string): EditorState | null => {
-  if (!hash.startsWith(HASH_PREFIX)) return null;
+const browserStorage = (): Storage | undefined => {
   try {
-    const json = decompressFromEncodedURIComponent(hash.slice(HASH_PREFIX.length));
-    const parsed = json ? JSON.parse(json) : null;
-    if (!parsed || typeof parsed.code !== 'string') return null;
-    return {
-      code: parsed.code,
-      theme: THEMES.includes(parsed.theme) ? parsed.theme : 'default',
-    };
+    return window.localStorage;
   } catch {
-    return null;
+    return undefined;
   }
+};
+
+/** Reads saved diagrams; anything unreadable is treated as "nothing saved" rather than crashing. */
+export const loadDiagrams = (storage = browserStorage()): Diagram[] => {
+  try {
+    const parsed = JSON.parse(storage?.getItem(STORAGE_KEY) ?? '[]');
+    if (!Array.isArray(parsed)) return [];
+    return parsed
+      .filter((d) => d && typeof d.id === 'string' && typeof d.code === 'string')
+      .map((d) => ({
+        id: d.id,
+        code: d.code,
+        name: typeof d.name === 'string' ? d.name : deriveName(d.code),
+        customName: Boolean(d.customName),
+        theme: THEMES.includes(d.theme) ? d.theme : 'default',
+        updatedAt: Number(d.updatedAt) || 0,
+      }));
+  } catch {
+    return [];
+  }
+};
+
+/** Returns false when the browser refuses the write (quota full, storage blocked). */
+export const saveDiagrams = (list: Diagram[], storage = browserStorage()): boolean => {
+  if (!storage) return false;
+  try {
+    storage.setItem(STORAGE_KEY, JSON.stringify(list));
+    return true;
+  } catch {
+    return false;
+  }
+};
+
+const quotedLabel = (s: string) => s.trim().replace(/^\[?\s*["']?|["']?\s*\]?$/g, '').trim();
+
+/** Best-effort name from the script: a title, then a %% comment, then the first subgraph label. */
+export const deriveName = (code: string): string => {
+  const title = code.match(/^\s*(?:pie\s+)?title\s*:?\s*(.+)$/m);
+  if (title) return title[1].trim();
+  const comment = code.match(/^\s*%%(?!\{)\s*(.+)$/m);
+  if (comment) return comment[1].trim();
+  const subgraph = code.match(/^\s*subgraph\s+\S+\s*(\[.+\])/m) ?? code.match(/^\s*subgraph\s+(.+)$/m);
+  if (subgraph) return quotedLabel(subgraph[1]);
+  return 'Untitled diagram';
+};
+
+export const newDiagram = (code = '', name?: string): Diagram => ({
+  id: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
+  name: name ?? deriveName(code),
+  customName: Boolean(name),
+  code,
+  theme: 'default',
+  updatedAt: Date.now(),
+});
+
+/** AI tools often wrap the script in a ```mermaid fence; keep only what is inside. */
+export const stripFences = (text: string): string => {
+  const m = text.match(/```\s*(?:mermaid)?[^\n]*\n([\s\S]*?)```/);
+  return m ? m[1].replace(/\s+$/, '') : text;
 };
 
 export type PngSizeMode = 'auto' | 'width' | 'height';
@@ -53,7 +105,7 @@ export const SAMPLES: Record<string, string> = {
     B --> C{Let me think}
     C -->|One| D[Laptop]
     C -->|Two| E[iPhone]
-    C -->|Three| F[fa:fa-car Car]`,
+    C -->|Three| F[Car]`,
   Sequence: `sequenceDiagram
     Alice->>+John: Hello John, how are you?
     Alice->>+John: John, can you hear me?
