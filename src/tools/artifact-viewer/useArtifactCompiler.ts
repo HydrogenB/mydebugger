@@ -28,6 +28,24 @@ const initEsbuild = async () => {
   await esbuildInitPromise;
 };
 
+const REACT = "react@18.2.0";
+const REACT_DOM = "react-dom@18.2.0";
+
+/**
+ * One shared React for the artifact: react, react/jsx-runtime (emitted by esbuild's automatic JSX),
+ * react-dom and every other package must resolve to the same React module, or hooks fail with
+ * "Cannot read properties of null (reading 'useState')". `?bundle` would inline a private React copy.
+ */
+export const esmUrl = (moduleName: string): string => {
+  if (moduleName === "react" || moduleName.startsWith("react/")) {
+    return `https://esm.sh/${REACT}${moduleName.slice("react".length)}`;
+  }
+  if (moduleName === "react-dom" || moduleName.startsWith("react-dom/")) {
+    return `https://esm.sh/${REACT_DOM}${moduleName.slice("react-dom".length)}?deps=${REACT}`;
+  }
+  return `https://esm.sh/${moduleName}?deps=${REACT},${REACT_DOM}`;
+};
+
 export const useArtifactCompiler = (fileContent: string) => {
   const [compiledHtml, setCompiledHtml] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -55,17 +73,13 @@ export const useArtifactCompiler = (fileContent: string) => {
         /import\s+([\w{},\s*]+)\s+from\s+['"]([^'"]+)['"]/g,
         (match, imports, moduleName) => {
           if (moduleName.startsWith(".")) return "";
-          if (moduleName === "react")
-            return `import ${imports} from "https://esm.sh/react@18.2.0?bundle"`;
-          if (moduleName === "react-dom")
-            return `import ${imports} from "https://esm.sh/react-dom@18.2.0?bundle"`;
-          return `import ${imports} from "https://esm.sh/${moduleName}?bundle"`;
+          return `import ${imports} from "${esmUrl(moduleName)}"`;
         },
       );
 
       const bootloaderScript = `
-        import React from "https://esm.sh/react@18.2.0?bundle";
-        import { createRoot } from "https://esm.sh/react-dom@18.2.0/client?bundle";
+        import React from "${esmUrl("react")}";
+        import { createRoot } from "${esmUrl("react-dom/client")}";
         
         const originalLog = console.log;
         const originalError = console.error;

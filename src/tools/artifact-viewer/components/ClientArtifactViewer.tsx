@@ -161,7 +161,7 @@ const ClientArtifactViewer: React.FC<Props> = ({
                 ? "w-[375px] h-[667px] rounded-[3rem] border-8 border-gray-800"
                 : "w-full h-full rounded-lg border border-gray-200 dark:border-gray-700"
             }`}
-            sandbox="allow-scripts allow-modals allow-same-origin"
+            sandbox="allow-scripts allow-modals"
             title="Artifact Preview"
           />
         )}

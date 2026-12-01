@@ -318,9 +318,16 @@ export default function MermaidEditorPage() {
       saveAs(new Blob([code], { type: 'text/plain;charset=utf-8' }), `${fileBase}.mmd`),
     ),
     copyImage: run('Image copied', () => {
-      if (typeof ClipboardItem === 'undefined') throw new Error('Image clipboard not supported');
+      const unsupported = new Error('The browser blocked copying the image. Use the PNG download instead.');
+      if (typeof ClipboardItem === 'undefined' || ClipboardItem.supports?.('image/png') === false) {
+        throw unsupported;
+      }
       // Passing the promise keeps Safari's user-gesture requirement satisfied.
-      return navigator.clipboard.write([new ClipboardItem({ 'image/png': toPng() })]);
+      return navigator.clipboard
+        .write([new ClipboardItem({ 'image/png': toPng() })])
+        .catch((e: unknown) => {
+          throw e instanceof DOMException && e.name === 'NotAllowedError' ? unsupported : e;
+        });
     }),
     copyMarkdown: run('Markdown copied', () =>
       navigator.clipboard.writeText(`\`\`\`mermaid\n${code}\n\`\`\``),

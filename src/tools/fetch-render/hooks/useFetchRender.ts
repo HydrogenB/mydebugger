@@ -8,6 +8,19 @@ import { copyText } from '../../../shared/utils/clipboard';
 
 export type ExportFormat = 'html' | 'json';
 
+const escapeAttr = (v: string) => v.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+
+/**
+ * Fetched HTML for a sandboxed srcdoc frame: <base> makes the page's relative scripts/styles load
+ * from its own site (not ours), and an injected script relays console output and the DOM after `delay`.
+ */
+export const buildSrcDoc = (html: string, pageUrl: string, delay: number): string => {
+  const base = `<base href="${escapeAttr(pageUrl)}">`;
+  const withBase = /<head[^>]*>/i.test(html) ? html.replace(/<head[^>]*>/i, (m) => m + base) : base + html;
+  const relay = `<script>(function(){['log','warn','error'].forEach(function(t){var o=console[t];console[t]=function(){var a=[].slice.call(arguments);parent.postMessage({type:'log',message:t+': '+a.join(' ')},'*');o.apply(console,a);};});window.onerror=function(m){parent.postMessage({type:'log',message:'error: '+m},'*');};setTimeout(function(){parent.postMessage({type:'dom',html:document.documentElement.outerHTML},'*');},${Math.max(0, Number(delay) || 0) * 1000});})();</script>`;
+  return /<\/body>/i.test(withBase) ? withBase.replace(/<\/body>/i, `${relay}</body>`) : withBase + relay;
+};
+
 export const useFetchRender = () => {
   const [url, setUrl] = useState('');
   const [delay, setDelay] = useState(2); // seconds
@@ -49,44 +62,22 @@ export const useFetchRender = () => {
     }
   };
 
+  // The page runs in a sandboxed (opaque-origin) frame, so it reports logs and its DOM by postMessage.
   useEffect(() => {
     if (!rawHtml) return undefined;
-    const frame = iframeRef.current;
-    if (!frame) return undefined;
-
     const handler = (ev: MessageEvent) => {
-      if (ev.source === frame.contentWindow && ev.data?.type === 'log') {
-        setLogs(l => [...l, ev.data.message]);
+      if (ev.source !== iframeRef.current?.contentWindow) return;
+      if (ev.data?.type === 'log') setLogs(l => [...l, String(ev.data.message)]);
+      if (ev.data?.type === 'dom' && typeof ev.data.html === 'string') {
+        setRenderedHtml(ev.data.html);
+        setMetadata(parseMetadata(ev.data.html));
       }
     };
     window.addEventListener('message', handler);
+    return () => window.removeEventListener('message', handler);
+  }, [rawHtml]);
 
-    const timer = window.setTimeout(() => {
-      try {
-        const doc = frame.contentDocument;
-        if (doc) {
-          const html = doc.documentElement.outerHTML;
-          setRenderedHtml(html);
-          setMetadata(parseMetadata(html));
-        }
-      } catch {
-        // ignore cross origin
-      }
-    }, delay * 1000);
-
-    return () => {
-      window.removeEventListener('message', handler);
-      window.clearTimeout(timer);
-    };
-  }, [rawHtml, delay]);
-
-  const srcDoc = rawHtml
-    ? rawHtml.replace(
-        // eslint-disable-next-line no-useless-escape
-        /<\/body>/i,
-        `<script>(function(){['log','warn','error'].forEach(t=>{const o=console[t];console[t]=function(...a){parent.postMessage({type:'log',message:t+': '+a.join(' ')},'*');o.apply(console,a);};});window.onerror=function(m,s,l,c,e){parent.postMessage({type:'log',message:'error: '+m},'*');};})();</script></body>`
-      )
-    : undefined;
+  const srcDoc = rawHtml ? buildSrcDoc(rawHtml, url, delay) : undefined;
 
   const copyOutput = async () => {
     const html = renderedHtml || rawHtml;
