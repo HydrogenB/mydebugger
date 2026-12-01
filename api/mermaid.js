@@ -6,7 +6,6 @@
  * Stateless: nothing is stored or logged by this function. The diagram travels in the URL, so anyone
  * holding the URL (and the chat app that fetches it) can see it.
  */
-import { createRequire } from 'module';
 import { readFile } from 'fs/promises';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -14,7 +13,6 @@ import chromium from '@sparticuz/chromium';
 import puppeteer from 'puppeteer-core';
 import { errorSvg, parseRequest } from './_mermaidShared.js';
 
-const require = createRequire(import.meta.url);
 const here = path.dirname(fileURLToPath(import.meta.url));
 
 let browserPromise = null;
@@ -47,7 +45,8 @@ const getBrowser = async () => {
 
 /** Renders with the same policy as the editor; labels as plain SVG text so any image viewer shows them. */
 export const render = async ({ code, format, theme }) => {
-  mermaidSource ??= await readFile(require.resolve('mermaid/dist/mermaid.min.js'), 'utf8');
+  // A literal new URL(..., import.meta.url) lets Vercel's file tracing bundle this file with the function.
+  mermaidSource ??= await readFile(new URL('../node_modules/mermaid/dist/mermaid.min.js', import.meta.url), 'utf8');
   const browser = await getBrowser();
   const page = await browser.newPage();
   try {
