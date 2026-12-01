@@ -5,6 +5,9 @@
   "buildCommand": "pnpm run build:vercel",
   "devCommand": "npm run dev",
   "outputDirectory": "dist",
+  "functions": {
+    "api/mermaid.js": { "maxDuration": 30, "includeFiles": "api/_fonts/**" }
+  },
   "rewrites": [
     { "source": "/api/simulate", "destination": "/pages/api/simulate.js" },
     { "source": "/api/(.*)", "destination": "/api/$1" },
