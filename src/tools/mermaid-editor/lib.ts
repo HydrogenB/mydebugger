@@ -79,6 +79,48 @@ export const newDiagram = (code = '', name?: string): Diagram => ({
   updatedAt: Date.now(),
 });
 
+// ---- links an AI assistant can write -------------------------------------------------------
+// The diagram travels after "#", which browsers never send to a server.
+
+/** Link that opens the editor with this diagram imported as a new saved diagram. */
+export const editorLink = (origin: string, code: string, name?: string): string =>
+  `${origin}/mermaid-editor#code=${encodeURIComponent(code)}${name ? `&name=${encodeURIComponent(name)}` : ''}`;
+
+/** Image URL rendered by /api/mermaid; unlike editorLink this one is sent to the server. */
+export const imageLink = (origin: string, code: string, format: 'png' | 'svg' = 'png', theme: MermaidTheme = 'default'): string =>
+  `${origin}/api/mermaid?code=${encodeURIComponent(code)}&format=${format}${theme === 'default' ? '' : `&theme=${theme}`}`;
+
+export const isEditorLinkHash = (hash: string): boolean => hash.startsWith('#code=');
+
+/**
+ * Reads #code=...&name=... Strict percent-decoding: a damaged link returns null rather than a diagram
+ * with replacement characters, and "+" stays "+" (encodeURIComponent never emits it for a space).
+ */
+export const readLinkHash = (hash: string): { code: string; name?: string } | null => {
+  if (!isEditorLinkHash(hash)) return null;
+  try {
+    const fields = Object.fromEntries(
+      hash.slice(1).split('&').map((part) => {
+        const i = part.indexOf('=');
+        return i < 0 ? [part, ''] : [part.slice(0, i), decodeURIComponent(part.slice(i + 1))];
+      }),
+    );
+    const code = stripFences(fields.code ?? '');
+    if (!code.trim()) return null;
+    const name = (fields.name ?? '').trim();
+    return name ? { code, name } : { code };
+  } catch {
+    return null;
+  }
+};
+
+/** Instructions a person can paste into an AI assistant so it returns links and inline images. */
+export const aiInstructions = (origin: string): string => `When you write a Mermaid diagram for me, also give me:
+1. An inline image (Markdown): ![<short title>](${origin}/api/mermaid?code=<CODE>&format=png)
+2. A link to edit it: [Open in Mermaid Editor](${origin}/mermaid-editor#code=<CODE>&name=<URL-encoded title>)
+<CODE> is the full Mermaid source, percent-encoded like JavaScript encodeURIComponent: newline %0A, space %20, # %23, & %26, + %2B, % %25, Thai and other non-ASCII as UTF-8 %XX bytes. Do not wrap it in \`\`\`.
+Optional: &theme=dark|forest|neutral on the image URL. Keep the encoded source under 8000 characters; for bigger diagrams give only the source.`;
+
 /** AI tools often wrap the script in a ```mermaid fence; keep only what is inside. */
 export const stripFences = (text: string): string => {
   const m = text.match(/```\s*(?:mermaid)?[^\n]*\n([\s\S]*?)```/);

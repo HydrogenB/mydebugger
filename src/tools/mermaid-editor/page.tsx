@@ -9,12 +9,15 @@ import clsx from 'clsx';
 import {
   AlertTriangle,
   ArrowLeft,
+  Bot,
   Check,
   ClipboardPaste,
   Copy,
   Download,
   FileUp,
   Grid3x3,
+  Image as ImageIcon,
+  Link2,
   Loader2,
   Lock,
   Maximize,
@@ -28,9 +31,14 @@ import {
   ZoomOut,
 } from 'lucide-react';
 import {
+  aiInstructions,
   Diagram,
   deriveName,
+  editorLink,
+  imageLink,
+  isEditorLinkHash,
   loadDiagrams,
+  readLinkHash,
   MermaidTheme,
   newDiagram,
   pngSize,
@@ -64,6 +72,44 @@ const pill =
 const fieldCls =
   'rounded-lg border border-zinc-200 bg-white py-1.5 text-sm shadow-sm focus:border-pink-500 focus:ring-pink-500 dark:border-zinc-700 dark:bg-zinc-800';
 
+// Layout preferences are per-viewer conveniences: losing them is harmless.
+const readPref = <T,>(key: string, fallback: T): T => {
+  try {
+    const v = window.localStorage.getItem(`mydebugger.mermaid-editor.${key}`);
+    return v === null ? fallback : (JSON.parse(v) as T);
+  } catch {
+    return fallback;
+  }
+};
+const writePref = (key: string, value: unknown) => {
+  try {
+    window.localStorage.setItem(`mydebugger.mermaid-editor.${key}`, JSON.stringify(value));
+  } catch {
+    /* storage blocked: keep the in-memory value */
+  }
+};
+const MIN_EDITOR = 280;
+
+const MAX_TEXT = 50000;
+const MAX_EDGES = 500;
+// Site policy for untrusted diagrams. Mermaid's default `secure` list stops frontmatter and %%{init}%%
+// directives from changing securityLevel, maxTextSize or maxEdges.
+const mermaidConfig = (theme: MermaidTheme, extra: Record<string, unknown> = {}) => ({
+  startOnLoad: false,
+  theme,
+  securityLevel: 'strict' as const,
+  maxTextSize: MAX_TEXT,
+  maxEdges: MAX_EDGES,
+  ...extra,
+});
+// What gets rendered: a leading byte-order mark and C0 control characters (other than tab/newline) are
+// dropped, since they break the exported SVG's XML. The stored source is never rewritten.
+// eslint-disable-next-line no-control-regex
+const CONTROL = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g;
+const INVISIBLE = /[\u200B-\u200D\u2060\u00AD]|(?!^)\uFEFF/g;
+const renderSource = (src: string) => src.replace(/^\uFEFF/, '').replace(CONTROL, '');
+const MIN_PREVIEW = 320;
+
 const initDiagrams = () => {
   const saved = loadDiagrams();
   return saved.length ? saved : [newDiagram(SAMPLES.Flowchart)];
@@ -77,6 +123,11 @@ export default function MermaidEditorPage() {
   const [error, setError] = useState<string | null>(null);
   const [view, setView] = useState<View>({ x: 0, y: 0, s: 1 });
   const [showPanels, setShowPanels] = useState(true);
+  const [listOpen, setListOpen] = useState(() => readPref('listOpen', true));
+  const [editorWidth, setEditorWidth] = useState(() => readPref('editorWidth', 440));
+  useEffect(() => writePref('listOpen', listOpen), [listOpen]);
+  useEffect(() => writePref('editorWidth', editorWidth), [editorWidth]);
+  const bodyRef = useRef<HTMLDivElement>(null);
   const [showGrid, setShowGrid] = useState(true);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [pngMode, setPngMode] = useState<PngSizeMode>('auto');
@@ -183,19 +234,29 @@ export default function MermaidEditorPage() {
       return undefined;
     }
     let cancelled = false;
+    const src = renderSource(code);
     const t = window.setTimeout(async () => {
+      // Over the limit Mermaid draws a placeholder instead of failing; say so plainly instead.
+      if (src.length > MAX_TEXT) {
+        setError(`The script is ${src.length.toLocaleString()} characters; the limit is ${MAX_TEXT.toLocaleString()}. Split it into smaller diagrams.`);
+        return;
+      }
       try {
-        mermaid.initialize({ startOnLoad: false, theme, securityLevel: 'strict' });
-        await mermaid.parse(code);
-        const { svg: out } = await mermaid.render(`mmd-${Date.now()}`, code);
+        mermaid.initialize(mermaidConfig(theme));
+        await mermaid.parse(src);
+        const { svg: out } = await mermaid.render(`mmd-${Date.now()}`, src);
         if (!cancelled) {
           setSvg(out);
           setError(null);
         }
       } catch (e) {
-        if (!cancelled) setError(e instanceof Error ? e.message : String(e));
+        if (cancelled) return;
+        const msg = e instanceof Error ? e.message : String(e);
+        setError(/Edge limit exceeded/i.test(msg)
+          ? `This diagram has more than ${MAX_EDGES} links, the editor's limit. Split it into smaller diagrams.`
+          : msg);
       }
-    }, 300);
+    }, src.length > 8000 ? 1200 : 300); // big diagrams take seconds to lay out: wait for a real pause
     return () => {
       cancelled = true;
       window.clearTimeout(t);
@@ -255,6 +316,7 @@ export default function MermaidEditorPage() {
 
   const onPointerDown = (e: React.PointerEvent) => {
     if ((e.target as HTMLElement).closest('button')) return;
+    e.preventDefault(); // a drag must pan, not start a text selection
     e.currentTarget.setPointerCapture(e.pointerId);
     drag.current = { px: e.clientX, py: e.clientY, x: view.x, y: view.y };
   };
@@ -264,6 +326,34 @@ export default function MermaidEditorPage() {
   };
   const onPointerUp = () => {
     drag.current = null;
+  };
+
+  const clampEditor = (w: number) => {
+    const total = bodyRef.current?.getBoundingClientRect().width ?? window.innerWidth;
+    const list = listOpen ? 240 : 48;
+    return Math.round(Math.min(Math.max(w, MIN_EDITOR), Math.max(MIN_EDITOR, total - list - MIN_PREVIEW)));
+  };
+  const onDividerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    const startX = e.clientX;
+    const startW = editorWidth;
+    const prevSelect = document.body.style.userSelect;
+    document.body.style.userSelect = 'none';
+    const move = (ev: PointerEvent) => setEditorWidth(clampEditor(startW + ev.clientX - startX));
+    const up = () => {
+      document.body.style.userSelect = prevSelect;
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', up);
+    };
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', up);
+  };
+  const onDividerKey = (e: React.KeyboardEvent) => {
+    const step = e.shiftKey ? 64 : 16;
+    if (e.key === 'ArrowLeft') setEditorWidth((w) => clampEditor(w - step));
+    else if (e.key === 'ArrowRight') setEditorWidth((w) => clampEditor(w + step));
+    else return;
+    e.preventDefault();
   };
 
   const toggleFullscreen = () => {
@@ -297,6 +387,8 @@ export default function MermaidEditorPage() {
     ctx.fillStyle = theme === 'dark' ? '#333333' : '#ffffff';
     ctx.fillRect(0, 0, size.width, size.height);
     ctx.drawImage(img, 0, 0, size.width, size.height);
+    // Safari does not throw on a tainted canvas: toBlob just yields null. Reading a pixel throws everywhere.
+    ctx.getImageData(0, 0, 1, 1);
     return new Promise((resolve, reject) => {
       canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('PNG export failed'))), 'image/png');
     });
@@ -306,16 +398,15 @@ export default function MermaidEditorPage() {
     if (!svgEl()) throw new Error('Nothing to export');
     try {
       return await rasterize(svgString());
-    } catch (e) {
-      if (!(e instanceof DOMException && e.name === 'SecurityError')) throw e;
+    } catch {
       // Safari taints a canvas that drew an SVG containing <foreignObject> (Mermaid's HTML labels).
       // Redraw from a pure-SVG render of the same diagram, then restore the live config.
-      mermaid.initialize({ startOnLoad: false, theme, securityLevel: 'strict', htmlLabels: false, flowchart: { htmlLabels: false } });
+      mermaid.initialize(mermaidConfig(theme, { htmlLabels: false, flowchart: { htmlLabels: false } }));
       try {
-        const { svg: plain } = await mermaid.render(`mmd-export-${Date.now()}`, code);
+        const { svg: plain } = await mermaid.render(`mmd-export-${Date.now()}`, renderSource(code));
         return await rasterize(plain);
       } finally {
-        mermaid.initialize({ startOnLoad: false, theme, securityLevel: 'strict' });
+        mermaid.initialize(mermaidConfig(theme));
       }
     }
   };
@@ -359,7 +450,37 @@ export default function MermaidEditorPage() {
       if (!text.trim()) throw new Error('Clipboard is empty');
       create(text);
     }),
+    copyLink: run('Editor link copied', () =>
+      navigator.clipboard.writeText(editorLink(window.location.origin, code, active.customName ? active.name : undefined)),
+    ),
+    copyImageLink: run('Image Markdown copied', () =>
+      navigator.clipboard.writeText(`![${active.name.replace(/[[\]]/g, '')}](${imageLink(window.location.origin, renderSource(code), 'png', theme)})`),
+    ),
+    copyAiPrompt: run('AI instructions copied', () => navigator.clipboard.writeText(aiInstructions(window.location.origin))),
   };
+
+  // Opening /mermaid-editor#code=... (e.g. a link an AI wrote) imports that diagram once, then
+  // clears the hash so the source does not linger in the address bar or history.
+  const takeLink = useRef<() => void>(() => {});
+  takeLink.current = () => {
+    if (!isEditorLinkHash(window.location.hash)) return;
+    const link = readLinkHash(window.location.hash);
+    window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    if (!link) {
+      notify('This link has no readable diagram (empty or damaged encoding).');
+      return;
+    }
+    const existing = latest.current.find((d) => d.code === link.code);
+    if (existing) select(existing.id);
+    else create(link.code, link.name);
+    notify('Opened diagram from link');
+  };
+  useEffect(() => {
+    const onHash = () => takeLink.current();
+    onHash();
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, []);
 
   const openFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -388,7 +509,10 @@ export default function MermaidEditorPage() {
   };
 
   const lineCount = code.split('\n').length;
-  const hasDiagram = Boolean(svg);
+  const controlCount = (code.match(CONTROL) || []).length;
+  const invisibleCount = (code.match(INVISIBLE) || []).length;
+  // While the script has an error the preview shows the last good render; never export that silently.
+  const hasDiagram = Boolean(svg) && !error;
 
   const saveBadge = {
     saved: { icon: <Check className="h-3.5 w-3.5" />, text: 'Saved', cls: 'text-emerald-600 dark:text-emerald-400' },
@@ -474,15 +598,40 @@ export default function MermaidEditorPage() {
         </select>
       </header>
 
-      <div className="flex min-h-0 flex-1 flex-col md:flex-row">
+      <div ref={bodyRef} className="flex min-h-0 flex-1 flex-col md:flex-row">
         {showPanels && (
           <>
             {/* ---------- diagram list ---------- */}
+            {!listOpen && (
+              <nav
+                aria-label="Saved diagrams (collapsed)"
+                className="hidden w-12 shrink-0 flex-col items-center gap-1 border-r border-zinc-200 bg-white py-2 dark:border-zinc-800 dark:bg-zinc-900 md:flex"
+              >
+                <button type="button" className={iconBtn} onClick={() => setListOpen(true)} aria-label="Show diagram list" title="Show diagram list">
+                  <PanelLeftOpen className="h-4 w-4" />
+                </button>
+                <button type="button" className={clsx(iconBtn, 'text-pink-600 dark:text-pink-400')} onClick={() => create()} aria-label="New diagram" title="New diagram">
+                  <Plus className="h-4 w-4" />
+                </button>
+                <button type="button" className={iconBtn} onClick={actions.pasteNew} aria-label="Paste as new diagram" title="Paste as new diagram">
+                  <ClipboardPaste className="h-4 w-4" />
+                </button>
+              </nav>
+            )}
             <nav
               aria-label="Saved diagrams"
-              className="hidden w-60 shrink-0 flex-col border-r border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900 md:flex"
+              className={clsx(
+                'hidden w-60 shrink-0 flex-col border-r border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900',
+                listOpen && 'md:flex',
+              )}
             >
-              <div className="flex flex-col gap-2 p-3">
+              <div className="flex items-center justify-between px-3 pt-2.5 text-xs font-semibold uppercase tracking-wide text-zinc-500">
+                <span>Diagrams</span>
+                <button type="button" className={clsx(iconBtn, 'h-7 w-7')} onClick={() => setListOpen(false)} aria-label="Hide diagram list" title="Hide diagram list">
+                  <PanelLeftClose className="h-4 w-4" />
+                </button>
+              </div>
+              <div className="flex flex-col gap-2 p-3 pt-1.5">
                 <div className="grid grid-cols-2 gap-2">
                   <button type="button" className={primaryBtn} onClick={() => create()}>
                     <Plus className="h-4 w-4" /> New
@@ -528,12 +677,16 @@ export default function MermaidEditorPage() {
             </nav>
 
             {/* ---------- editor + export ---------- */}
-            <section className="flex h-1/2 min-h-0 w-full flex-col border-b border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900 md:h-auto md:w-[34%] md:min-w-[320px] md:border-b-0 md:border-r">
+            <section
+              style={{ '--editor-w': `${editorWidth}px` } as React.CSSProperties}
+              className="flex h-1/2 min-h-0 w-full shrink-0 flex-col border-b border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900 md:h-auto md:w-[var(--editor-w)] md:border-b-0"
+            >
               <div className="flex items-center justify-between border-b border-zinc-200 px-3 py-2 text-xs text-zinc-500 dark:border-zinc-800">
                 <span className="font-semibold uppercase tracking-wide">Script</span>
                 <span>{lineCount} lines</span>
               </div>
-              <div className="flex min-h-0 flex-1 font-mono text-[13px] leading-6">
+              {/* No ligatures: "-->" must read as three characters, since arrow length is syntax in Mermaid. */}
+              <div className="flex min-h-0 flex-1 font-mono text-[13px] leading-6 [font-variant-ligatures:none] [&_textarea]:[font-variant-ligatures:none]">
                 <div
                   ref={gutterRef}
                   aria-hidden
@@ -559,6 +712,13 @@ export default function MermaidEditorPage() {
                   className="flex-1 resize-none overflow-auto whitespace-pre border-0 bg-transparent p-2 font-mono text-[13px] leading-6 outline-none placeholder:text-zinc-400 focus:ring-0"
                 />
               </div>
+
+              {(controlCount > 0 || invisibleCount > 0) && (
+                <p className="shrink-0 border-t border-amber-200 bg-amber-50 px-3 py-1.5 text-xs text-amber-900 dark:border-amber-900 dark:bg-amber-950/50 dark:text-amber-200">
+                  {controlCount > 0 && `${controlCount} control character${controlCount > 1 ? 's' : ''} ignored when rendering. `}
+                  {invisibleCount > 0 && `${invisibleCount} invisible (zero-width) character${invisibleCount > 1 ? 's' : ''} in the script; they can break node ids.`}
+                </p>
+              )}
 
               {error && (
                 <pre
@@ -620,6 +780,18 @@ export default function MermaidEditorPage() {
                     <FileUp className="h-4 w-4" /> Open file
                   </button>
                 </div>
+                <div className="flex flex-wrap items-center gap-2 border-t border-zinc-100 pt-2.5 dark:border-zinc-800">
+                  <span className="text-xs font-semibold uppercase tracking-wide text-zinc-500">Share</span>
+                  <button type="button" className={btn} onClick={actions.copyLink} disabled={!code.trim()} title="Link that opens this diagram in the editor. The diagram stays in the link, never on a server.">
+                    <Link2 className="h-4 w-4" /> Link
+                  </button>
+                  <button type="button" className={btn} onClick={actions.copyImageLink} disabled={!hasDiagram} title="Markdown image rendered by mydebugger's server from the diagram in the URL">
+                    <ImageIcon className="h-4 w-4" /> Image link
+                  </button>
+                  <button type="button" className={btn} onClick={actions.copyAiPrompt} title="Instructions for an AI assistant to answer with these links">
+                    <Bot className="h-4 w-4" /> For AI
+                  </button>
+                </div>
                 <input
                   ref={fileRef}
                   type="file"
@@ -629,6 +801,24 @@ export default function MermaidEditorPage() {
                 />
               </div>
             </section>
+            {/* A focusable separator is the WAI-ARIA window-splitter pattern (drag or arrow keys). */}
+            {/* eslint-disable jsx-a11y/no-noninteractive-element-interactions, jsx-a11y/no-noninteractive-tabindex */}
+            <div
+              role="separator"
+              aria-orientation="vertical"
+              aria-label="Resize editor"
+              aria-valuenow={editorWidth}
+              aria-valuemin={MIN_EDITOR}
+              tabIndex={0}
+              onPointerDown={onDividerDown}
+              onKeyDown={onDividerKey}
+              onDoubleClick={() => setEditorWidth(clampEditor(440))}
+              title="Drag to resize (double-click to reset)"
+              className="group relative hidden w-1.5 shrink-0 cursor-col-resize bg-zinc-200 transition hover:bg-pink-400 focus:bg-pink-500 focus:outline-none dark:bg-zinc-800 dark:hover:bg-pink-500 md:block"
+            >
+              <span className="absolute inset-y-0 -left-1.5 -right-1.5" aria-hidden />
+            </div>
+            {/* eslint-enable jsx-a11y/no-noninteractive-element-interactions, jsx-a11y/no-noninteractive-tabindex */}
           </>
         )}
 
@@ -640,20 +830,30 @@ export default function MermaidEditorPage() {
           onPointerMove={onPointerMove}
           onPointerUp={onPointerUp}
           onPointerCancel={onPointerUp}
+          // Links inside a diagram must not navigate away from the editor (they stay in exported SVG).
+          onClickCapture={(e) => {
+            if ((e.target as Element).closest('a')) e.preventDefault();
+          }}
           className={clsx(
-            'relative min-h-0 flex-1 cursor-grab touch-none overflow-hidden bg-zinc-50 active:cursor-grabbing dark:bg-zinc-950',
+            'relative min-h-0 flex-1 cursor-grab touch-none select-none overflow-hidden bg-zinc-50 active:cursor-grabbing dark:bg-zinc-950',
             showGrid &&
               'bg-[radial-gradient(circle,#d4d4d8_1px,transparent_1px)] bg-[length:20px_20px] dark:bg-[radial-gradient(circle,#3f3f46_1px,transparent_1px)]',
           )}
         >
           <div
             ref={svgHostRef}
-            className="absolute left-0 top-0 origin-top-left"
+            className={clsx('absolute left-0 top-0 origin-top-left transition-opacity', error && 'opacity-40')}
             style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.s})` }}
             // Output of mermaid.render with securityLevel 'strict' (sanitized by mermaid/DOMPurify).
             // eslint-disable-next-line react/no-danger
             dangerouslySetInnerHTML={{ __html: svg }}
           />
+
+          {error && svg && (
+            <div className="pointer-events-none absolute left-3 top-3 rounded-lg bg-amber-100 px-3 py-1.5 text-xs font-medium text-amber-900 shadow dark:bg-amber-900/60 dark:text-amber-100">
+              Showing the last valid render. Fix the script to update it; export is paused.
+            </div>
+          )}
 
           {!code.trim() && (
             <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-3 text-zinc-400">
