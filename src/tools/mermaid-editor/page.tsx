@@ -377,8 +377,12 @@ export default function MermaidEditorPage() {
     doc.style.maxWidth = 'none';
     const size = pngSize(w, h, pngMode, pngValue);
     const img = new Image();
-    img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(new XMLSerializer().serializeToString(doc))}`;
-    await img.decode();
+    // Not img.decode(): Safari rejects it for SVG images with InvalidStateError.
+    await new Promise<void>((resolve, reject) => {
+      img.onload = () => resolve();
+      img.onerror = () => reject(new Error('Could not load the diagram as an image'));
+      img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(new XMLSerializer().serializeToString(doc))}`;
+    });
     const canvas = document.createElement('canvas');
     canvas.width = size.width;
     canvas.height = size.height;
