@@ -6,6 +6,8 @@
  * Stateless: nothing is stored or logged by this function. The diagram travels in the URL, so anyone
  * holding the URL (and the chat app that fetches it) can see it.
  */
+// Must run before @sparticuz/chromium is imported (it reads the runtime variable at import time).
+import './_lambdaEnv.js';
 import { readFile } from 'fs/promises';
 import path from 'path';
 import { fileURLToPath } from 'url';
