@@ -277,13 +277,17 @@ export default function MermaidEditorPage() {
     return el ? new XMLSerializer().serializeToString(el) : '';
   };
 
-  const toPng = async (): Promise<Blob> => {
-    const el = svgEl();
-    if (!el) throw new Error('Nothing to export');
-    const { width: w, height: h } = el.viewBox.baseVal;
+  /** Draws an SVG document (string) onto a canvas at the chosen PNG size. */
+  const rasterize = async (svgText: string): Promise<Blob> => {
+    const doc = new DOMParser().parseFromString(svgText, 'image/svg+xml').documentElement as unknown as SVGSVGElement;
+    const { width: w, height: h } = doc.viewBox?.baseVal ?? { width: 0, height: 0 };
+    if (!w || !h) throw new Error('Could not read the diagram for export');
+    doc.setAttribute('width', String(w));
+    doc.setAttribute('height', String(h));
+    doc.style.maxWidth = 'none';
     const size = pngSize(w, h, pngMode, pngValue);
     const img = new Image();
-    img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svgString())}`;
+    img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(new XMLSerializer().serializeToString(doc))}`;
     await img.decode();
     const canvas = document.createElement('canvas');
     canvas.width = size.width;
@@ -296,6 +300,24 @@ export default function MermaidEditorPage() {
     return new Promise((resolve, reject) => {
       canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('PNG export failed'))), 'image/png');
     });
+  };
+
+  const toPng = async (): Promise<Blob> => {
+    if (!svgEl()) throw new Error('Nothing to export');
+    try {
+      return await rasterize(svgString());
+    } catch (e) {
+      if (!(e instanceof DOMException && e.name === 'SecurityError')) throw e;
+      // Safari taints a canvas that drew an SVG containing <foreignObject> (Mermaid's HTML labels).
+      // Redraw from a pure-SVG render of the same diagram, then restore the live config.
+      mermaid.initialize({ startOnLoad: false, theme, securityLevel: 'strict', htmlLabels: false, flowchart: { htmlLabels: false } });
+      try {
+        const { svg: plain } = await mermaid.render(`mmd-export-${Date.now()}`, code);
+        return await rasterize(plain);
+      } finally {
+        mermaid.initialize({ startOnLoad: false, theme, securityLevel: 'strict' });
+      }
+    }
   };
 
   const fileBase = active.name.replace(/[\\/:*?"<>|]+/g, '_').slice(0, 80) || 'diagram';
