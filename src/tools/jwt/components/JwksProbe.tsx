@@ -379,7 +379,7 @@ export const JwksProbe: React.FC = () => {
                     value="jwks"
                     checked={urlType === 'jwks'}
                     onChange={() => setUrlType('jwks')}
-                    className="form-radio h-4 w-4 text-blue-600"
+                    className="form-radio h-4 w-4 text-blue-600 dark:text-blue-400"
                   />
                   <span className="ml-2">JWKS Endpoint</span>
                 </label>
@@ -389,7 +389,7 @@ export const JwksProbe: React.FC = () => {
                     value="oidc"
                     checked={urlType === 'oidc'}
                     onChange={() => setUrlType('oidc')}
-                    className="form-radio h-4 w-4 text-blue-600"
+                    className="form-radio h-4 w-4 text-blue-600 dark:text-blue-400"
                   />
                   <span className="ml-2">OIDC Discovery</span>
                 </label>

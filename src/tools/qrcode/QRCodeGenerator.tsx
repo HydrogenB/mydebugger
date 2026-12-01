@@ -587,7 +587,7 @@ const DeepLinkQRGenerator: React.FC = () => {
       </Helmet>
 
       <div className="container mx-auto px-4 py-5 sm:py-6">
-        <p className="text-sm text-gray-600 mb-4">{t('qrcode.lede', 'Generate QR codes for any URL or deeplink, preview safe links, and test instantly on your device.')}</p>
+        <p className="text-sm text-gray-600 mb-4 dark:text-gray-400">{t('qrcode.lede', 'Generate QR codes for any URL or deeplink, preview safe links, and test instantly on your device.')}</p>
 
         {/* Toast Message */}
         {toastMessage && (
@@ -601,7 +601,7 @@ const DeepLinkQRGenerator: React.FC = () => {
             role="menu"
             aria-label="Text actions"
             tabIndex={-1}
-            className="fixed z-[60] min-w-44 overflow-hidden rounded-lg border border-gray-200 bg-white p-1 shadow-xl"
+            className="fixed z-[60] min-w-44 overflow-hidden rounded-lg border border-gray-200 bg-white p-1 shadow-xl dark:bg-gray-800 dark:border-gray-700"
             style={{
               left: `${Math.max(8, Math.min(contextMenu.x, window.innerWidth - 184))}px`,
               top: `${Math.max(8, Math.min(contextMenu.y, window.innerHeight - 88))}px`,
@@ -610,7 +610,7 @@ const DeepLinkQRGenerator: React.FC = () => {
             <button
               type="button"
               role="menuitem"
-              className="block w-full rounded-md px-3 py-2 text-left text-sm text-gray-700 hover:bg-gray-100"
+              className="block w-full rounded-md px-3 py-2 text-left text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-300"
               onClick={() => handleSelectedTextTransform('encode')}
             >
               Encode selected
@@ -618,7 +618,7 @@ const DeepLinkQRGenerator: React.FC = () => {
             <button
               type="button"
               role="menuitem"
-              className="block w-full rounded-md px-3 py-2 text-left text-sm text-gray-700 hover:bg-gray-100"
+              className="block w-full rounded-md px-3 py-2 text-left text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-300"
               onClick={() => handleSelectedTextTransform('decode')}
             >
               Decode selected
@@ -630,7 +630,7 @@ const DeepLinkQRGenerator: React.FC = () => {
           {/* Input Section */}
           <div className="order-2">
             <div>
-              <label htmlFor="qrType" className="block font-medium text-gray-700 mb-1">
+              <label htmlFor="qrType" className="block font-medium text-gray-700 mb-1 dark:text-gray-300">
                 {t('qrcode.type', 'QR Code Type')}
               </label>
               <select
@@ -649,7 +649,7 @@ const DeepLinkQRGenerator: React.FC = () => {
 
               {qrType === 'link' && (
                 <>
-                  <label htmlFor="input" className="block font-medium text-gray-700 mb-1">
+                  <label htmlFor="input" className="block font-medium text-gray-700 mb-1 dark:text-gray-300">
                     {t('qrcode.urlOrDeeplink', 'URL or Deeplink')}
                   </label>
                   <textarea
@@ -673,7 +673,7 @@ const DeepLinkQRGenerator: React.FC = () => {
 
               {qrType === 'text' && (
                 <>
-                  <label htmlFor="input" className="block font-medium text-gray-700 mb-1">
+                  <label htmlFor="input" className="block font-medium text-gray-700 mb-1 dark:text-gray-300">
                     Text
                   </label>
                   <textarea
@@ -689,7 +689,7 @@ const DeepLinkQRGenerator: React.FC = () => {
 
               {qrType === 'phone' && (
                 <>
-                  <label htmlFor="input" className="block font-medium text-gray-700 mb-1">
+                  <label htmlFor="input" className="block font-medium text-gray-700 mb-1 dark:text-gray-300">
                     Phone Number
                   </label>
                   <input
@@ -705,7 +705,7 @@ const DeepLinkQRGenerator: React.FC = () => {
 
               {qrType === 'wifi' && (
                 <>
-                  <label className="block font-medium text-gray-700 mb-1">SSID</label>
+                  <label className="block font-medium text-gray-700 mb-1 dark:text-gray-300">SSID</label>
                   <input
                     type="text"
                     className="w-full rounded-md border-gray-300 shadow-sm mb-2"
@@ -713,14 +713,14 @@ const DeepLinkQRGenerator: React.FC = () => {
                     onChange={(e) => setWifiSsid(e.target.value)}
                     placeholder="MyWiFi"
                   />
-                  <label className="block font-medium text-gray-700 mb-1">Password</label>
+                  <label className="block font-medium text-gray-700 mb-1 dark:text-gray-300">Password</label>
                   <input
                     type="text"
                     className="w-full rounded-md border-gray-300 shadow-sm mb-2"
                     value={wifiPassword}
                     onChange={(e) => setWifiPassword(e.target.value)}
                   />
-                  <label className="block font-medium text-gray-700 mb-1">Encryption</label>
+                  <label className="block font-medium text-gray-700 mb-1 dark:text-gray-300">Encryption</label>
                   <select
                     className="w-full rounded-md border-gray-300 mb-2"
                     value={wifiEncryption}
@@ -735,7 +735,7 @@ const DeepLinkQRGenerator: React.FC = () => {
 
               {qrType === 'geo' && (
                 <>
-                  <label className="block font-medium text-gray-700 mb-1">Latitude</label>
+                  <label className="block font-medium text-gray-700 mb-1 dark:text-gray-300">Latitude</label>
                   <input
                     type="text"
                     className="w-full rounded-md border-gray-300 shadow-sm mb-2"
@@ -743,7 +743,7 @@ const DeepLinkQRGenerator: React.FC = () => {
                     onChange={(e) => setGeoLat(e.target.value)}
                     placeholder="13.7563"
                   />
-                  <label className="block font-medium text-gray-700 mb-1">Longitude</label>
+                  <label className="block font-medium text-gray-700 mb-1 dark:text-gray-300">Longitude</label>
                   <input
                     type="text"
                     className="w-full rounded-md border-gray-300 shadow-sm mb-2"
@@ -756,7 +756,7 @@ const DeepLinkQRGenerator: React.FC = () => {
 
               {qrType === 'calendar' && (
                 <>
-                  <label className="block font-medium text-gray-700 mb-1">Event Title</label>
+                  <label className="block font-medium text-gray-700 mb-1 dark:text-gray-300">Event Title</label>
                   <input
                     type="text"
                     className="w-full rounded-md border-gray-300 shadow-sm mb-2"
@@ -764,7 +764,7 @@ const DeepLinkQRGenerator: React.FC = () => {
                     onChange={(e) => setCalTitle(e.target.value)}
                     placeholder="Team Meeting"
                   />
-                  <label className="block font-medium text-gray-700 mb-1">Location</label>
+                  <label className="block font-medium text-gray-700 mb-1 dark:text-gray-300">Location</label>
                   <input
                     type="text"
                     className="w-full rounded-md border-gray-300 shadow-sm mb-2"
@@ -772,7 +772,7 @@ const DeepLinkQRGenerator: React.FC = () => {
                     onChange={(e) => setCalLocation(e.target.value)}
                     placeholder="Room 5B"
                   />
-                  <label className="block font-medium text-gray-700 mb-1">Description</label>
+                  <label className="block font-medium text-gray-700 mb-1 dark:text-gray-300">Description</label>
                   <textarea
                     rows={2}
                     className="w-full rounded-md border-gray-300 shadow-sm mb-2"
@@ -782,7 +782,7 @@ const DeepLinkQRGenerator: React.FC = () => {
                   />
                   <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <label className="block font-medium text-gray-700 mb-1">Start Date &amp; Time</label>
+                      <label className="block font-medium text-gray-700 mb-1 dark:text-gray-300">Start Date &amp; Time</label>
                       <input
                         type="datetime-local"
                         className="w-full rounded-md border-gray-300 shadow-sm mb-2"
@@ -791,7 +791,7 @@ const DeepLinkQRGenerator: React.FC = () => {
                       />
                     </div>
                     <div>
-                      <label className="block font-medium text-gray-700 mb-1">End Date &amp; Time</label>
+                      <label className="block font-medium text-gray-700 mb-1 dark:text-gray-300">End Date &amp; Time</label>
                       <input
                         type="datetime-local"
                         className="w-full rounded-md border-gray-300 shadow-sm mb-2"
@@ -800,7 +800,7 @@ const DeepLinkQRGenerator: React.FC = () => {
                       />
                     </div>
                   </div>
-                  <label className="block font-medium text-gray-700 mb-1">Timezone</label>
+                  <label className="block font-medium text-gray-700 mb-1 dark:text-gray-300">Timezone</label>
                   <select
                     className="w-full rounded-md border-gray-300 mb-2"
                     value={calTimezone}
@@ -810,7 +810,7 @@ const DeepLinkQRGenerator: React.FC = () => {
                     <option value="Asia/Bangkok">Asia/Bangkok</option>
                     <option value="America/New_York">America/New_York</option>
                   </select>
-                  <label className="block font-medium text-gray-700 mb-1">UID (optional)</label>
+                  <label className="block font-medium text-gray-700 mb-1 dark:text-gray-300">UID (optional)</label>
                   <input
                     type="text"
                     className="w-full rounded-md border-gray-300 shadow-sm mb-2"
@@ -818,7 +818,7 @@ const DeepLinkQRGenerator: React.FC = () => {
                     onChange={(e) => setCalUid(e.target.value)}
                     placeholder="auto-generated if blank"
                   />
-                  <label className="block font-medium text-gray-700 mb-1">Alarm Reminder</label>
+                  <label className="block font-medium text-gray-700 mb-1 dark:text-gray-300">Alarm Reminder</label>
                   <select
                     className="w-full rounded-md border-gray-300 mb-2"
                     value={calAlarm}
@@ -840,14 +840,14 @@ const DeepLinkQRGenerator: React.FC = () => {
                     <div className="flex gap-2 mt-2">
                       <button
                         type="button"
-                        className="px-3 py-1 rounded-md bg-gray-200 hover:bg-gray-300"
+                        className="px-3 py-1 rounded-md bg-gray-200 hover:bg-gray-300 dark:bg-gray-700"
                         onClick={() => copyToClipboard(icalText, 'iCal copied!')}
                       >
                         📋 Copy
                       </button>
                       <button
                         type="button"
-                        className="px-3 py-1 rounded-md bg-gray-200 hover:bg-gray-300"
+                        className="px-3 py-1 rounded-md bg-gray-200 hover:bg-gray-300 dark:bg-gray-700"
                         onClick={() => {
                           const blob = new Blob([icalText], { type: 'text/calendar' });
                           const url = URL.createObjectURL(blob);
@@ -874,7 +874,7 @@ const DeepLinkQRGenerator: React.FC = () => {
                     className={`flex items-center justify-center px-3 py-1.5 text-sm rounded-md text-white transition ${
                       input
                         ? "bg-indigo-500 hover:bg-indigo-600"
-                        : "bg-gray-300 cursor-not-allowed"
+                        : "bg-gray-300 cursor-not-allowed dark:bg-gray-600"
                     }`}
                   >
                     <svg
@@ -900,7 +900,7 @@ const DeepLinkQRGenerator: React.FC = () => {
                     className={`flex items-center justify-center px-3 py-1.5 text-sm rounded-md text-white transition ${
                       input
                         ? "bg-green-500 hover:bg-green-600"
-                        : "bg-gray-300 cursor-not-allowed"
+                        : "bg-gray-300 cursor-not-allowed dark:bg-gray-600"
                     }`}
                   >
                     <svg
@@ -937,7 +937,7 @@ const DeepLinkQRGenerator: React.FC = () => {
                 open={showCosmeticOptions}
               >
                 <summary
-                  className="summary-no-marker flex items-center justify-between p-2.5 rounded-lg bg-gray-50 dark:bg-gray-900/40 border border-gray-200 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-800 transition text-sm font-medium text-gray-700"
+                  className="summary-no-marker flex items-center justify-between p-2.5 rounded-lg bg-gray-50 dark:bg-gray-900/40 border border-gray-200 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-800 transition text-sm font-medium text-gray-700 dark:text-gray-300"
                   onClick={(e) => {
                     e.preventDefault();
                     setShowCosmeticOptions(!showCosmeticOptions);
@@ -1000,7 +1000,7 @@ const DeepLinkQRGenerator: React.FC = () => {
                   <div>
                     <label
                       htmlFor="size"
-                      className="block text-sm font-medium text-gray-700 mb-1"
+                      className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-300"
                     >
                       Size (px)
                     </label>
@@ -1025,7 +1025,7 @@ const DeepLinkQRGenerator: React.FC = () => {
                     <div>
                       <label
                         htmlFor="errorCorrection"
-                        className="block text-sm font-medium text-gray-700 mb-1"
+                        className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-300"
                       >
                         {t('qrcode.errorCorrection', 'Error Correction')}
                       </label>
@@ -1050,7 +1050,7 @@ const DeepLinkQRGenerator: React.FC = () => {
                     <div>
                       <label
                         htmlFor="darkColor"
-                        className="block text-sm font-medium text-gray-700 mb-1"
+                        className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-300"
                       >
                         {t('qrcode.darkColor', 'Dark Color')}
                       </label>
@@ -1074,7 +1074,7 @@ const DeepLinkQRGenerator: React.FC = () => {
                     <div>
                       <label
                         htmlFor="lightColor"
-                        className="block text-sm font-medium text-gray-700 mb-1"
+                        className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-300"
                       >
                         {t('qrcode.lightColor', 'Light Color')}
                       </label>
@@ -1099,7 +1099,7 @@ const DeepLinkQRGenerator: React.FC = () => {
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-2">
                     <div>
-                      <label htmlFor="dotStyle" className="block text-sm font-medium text-gray-700 mb-1">Dot Style</label>
+                      <label htmlFor="dotStyle" className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-300">Dot Style</label>
                       <select
                         id="dotStyle"
                         className="w-full rounded-md border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-sm focus:border-blue-500 focus:ring focus:ring-blue-200"
@@ -1115,7 +1115,7 @@ const DeepLinkQRGenerator: React.FC = () => {
                       </select>
                     </div>
                     <div>
-                      <label htmlFor="eyeStyle" className="block text-sm font-medium text-gray-700 mb-1">Eye Style</label>
+                      <label htmlFor="eyeStyle" className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-300">Eye Style</label>
                       <select
                         id="eyeStyle"
                         className="w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring focus:ring-blue-200"
@@ -1132,29 +1132,29 @@ const DeepLinkQRGenerator: React.FC = () => {
                   </div>
 
                   <div className="mt-3 rounded-lg border border-gray-200 dark:border-gray-700 p-3 bg-gray-50 dark:bg-gray-900/30">
-                    <h4 className="text-sm font-medium text-gray-700 mb-2">{t('qrcode.gradient', 'Gradient')}</h4>
+                    <h4 className="text-sm font-medium text-gray-700 mb-2 dark:text-gray-300">{t('qrcode.gradient', 'Gradient')}</h4>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <div>
-                        <label htmlFor="gradientStart" className="block text-sm font-medium text-gray-700 mb-1">{t('qrcode.start', 'Start')}</label>
+                        <label htmlFor="gradientStart" className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-300">{t('qrcode.start', 'Start')}</label>
                         <input type="color" id="gradientStart" className="h-9 w-9 rounded-md border border-gray-300 dark:border-gray-700" value={gradientStart} onChange={(e) => setGradientStart(e.target.value)} />
                       </div>
                       <div>
-                        <label htmlFor="gradientEnd" className="block text-sm font-medium text-gray-700 mb-1">{t('qrcode.end', 'End')}</label>
+                        <label htmlFor="gradientEnd" className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-300">{t('qrcode.end', 'End')}</label>
                         <input type="color" id="gradientEnd" className="h-9 w-9 rounded-md border border-gray-300 dark:border-gray-700" value={gradientEnd} onChange={(e) => setGradientEnd(e.target.value)} />
                       </div>
                     </div>
                     <div className="mt-3">
-                      <label htmlFor="gradientAngle" className="block text-sm font-medium text-gray-700 mb-1">{t('qrcode.angle', 'Angle')} ({gradientAngle}°)</label>
+                      <label htmlFor="gradientAngle" className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-300">{t('qrcode.angle', 'Angle')} ({gradientAngle}°)</label>
                       <input type="range" id="gradientAngle" min="0" max="360" value={gradientAngle} onChange={(e) => setGradientAngle(parseInt(e.target.value))} className="w-full accent-blue-500" />
                     </div>
                   </div>
 
                   <div>
-                    <label htmlFor="logoUpload" className="block text-sm font-medium text-gray-700 mb-1">{t('qrcode.centerLogo', 'Center Logo')}</label>
+                    <label htmlFor="logoUpload" className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-300">{t('qrcode.centerLogo', 'Center Logo')}</label>
                     <input type="file" id="logoUpload" accept="image/*" onChange={handleLogoUpload} className="block w-full text-sm file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-medium file:bg-gray-100 file:text-gray-700 hover:file:bg-gray-200 cursor-pointer" />
                   </div>
                   <div>
-                    <label htmlFor="logoSize" className="block text-sm font-medium text-gray-700 mb-1">{t('qrcode.logoSize', 'Logo Size')} ({logoSize}%)</label>
+                    <label htmlFor="logoSize" className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-300">{t('qrcode.logoSize', 'Logo Size')} ({logoSize}%)</label>
                     <input type="range" id="logoSize" min="0" max="30" value={logoSize} onChange={(e) => setLogoSize(parseInt(e.target.value))} className="w-full accent-blue-500" />
                   </div>
                   </div>
@@ -1172,13 +1172,13 @@ const DeepLinkQRGenerator: React.FC = () => {
                   type="button"
                   onClick={handleCopyImage}
                   disabled={!qrCodeUrl}
-                  className="px-3 py-1.5 text-sm rounded-md bg-gray-200 hover:bg-gray-300 disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="px-3 py-1.5 text-sm rounded-md bg-gray-200 hover:bg-gray-300 disabled:opacity-50 disabled:cursor-not-allowed dark:bg-gray-700"
                 >
                   📋 {t('qrcode.buttons.copyImage', 'Copy image')}
                 </button>
               </div>
 
-              <div className="flex flex-col items-center justify-center p-3 rounded bg-gray-50 border border-gray-100 mb-3">
+              <div className="flex flex-col items-center justify-center p-3 rounded bg-gray-50 border border-gray-100 mb-3 dark:bg-gray-800/60 dark:border-gray-700">
                 {qrCodeUrl ? (
                   <>
                     <img
@@ -1217,10 +1217,10 @@ const DeepLinkQRGenerator: React.FC = () => {
         </div>
 
         {/* Usage Tips */}
-        <div className="mt-5 border-t border-gray-200 pt-4">
+        <div className="mt-5 border-t border-gray-200 pt-4 dark:border-gray-700">
           <h2 className="text-lg font-semibold mb-3">{t('qrcode.tips', 'Deep‑Link Testing Tips')}</h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-            <div className="bg-white p-3 rounded-md border border-gray-200">
+            <div className="bg-white p-3 rounded-md border border-gray-200 dark:bg-gray-800 dark:border-gray-700">
               <div className="text-blue-500 mb-2">
                 <svg
                   className="h-7 w-7"
@@ -1237,12 +1237,12 @@ const DeepLinkQRGenerator: React.FC = () => {
                 </svg>
               </div>
               <h3 className="font-medium mb-2">App Deeplinks</h3>
-              <p className="text-sm text-gray-600">
+              <p className="text-sm text-gray-600 dark:text-gray-400">
                 For custom scheme deeplinks (like <code>myapp://</code>), scan
                 the QR code with a phone that has the app installed.
               </p>
             </div>
-            <div className="bg-white p-3 rounded-md border border-gray-200">
+            <div className="bg-white p-3 rounded-md border border-gray-200 dark:bg-gray-800 dark:border-gray-700">
               <div className="text-blue-500 mb-2">
                 <svg
                   className="h-7 w-7"
@@ -1259,12 +1259,12 @@ const DeepLinkQRGenerator: React.FC = () => {
                 </svg>
               </div>
               <h3 className="font-medium mb-2">Share with Team</h3>
-              <p className="text-sm text-gray-600">
+              <p className="text-sm text-gray-600 dark:text-gray-400">
                 Use "Share Page with Link Pre-filled" to send a ready-to-use
                 link to teammates with the QR already configured.
               </p>
             </div>
-            <div className="bg-white p-3 rounded-md border border-gray-200">
+            <div className="bg-white p-3 rounded-md border border-gray-200 dark:bg-gray-800 dark:border-gray-700">
               <div className="text-blue-500 mb-2">
                 <svg
                   className="h-7 w-7"
@@ -1281,7 +1281,7 @@ const DeepLinkQRGenerator: React.FC = () => {
                 </svg>
               </div>
               <h3 className="font-medium mb-2">Testing Best Practices</h3>
-              <p className="text-sm text-gray-600">
+              <p className="text-sm text-gray-600 dark:text-gray-400">
                 For regression testing, first test your deeplinks on a fresh app
                 install before testing on your development build.
               </p>
@@ -1290,7 +1290,7 @@ const DeepLinkQRGenerator: React.FC = () => {
         </div>
 
         {/* Related Debugging Tools */}
-        <section className="mt-5 border-t border-gray-200 pt-4">
+        <section className="mt-5 border-t border-gray-200 pt-4 dark:border-gray-700">
           <h2 className="text-lg font-semibold mb-3">
             Related Debugging Tools
           </h2>
@@ -1298,7 +1298,7 @@ const DeepLinkQRGenerator: React.FC = () => {
             <li>
               <a
                 href="/url-inspector"
-                className="text-blue-600 hover:underline"
+                className="text-blue-600 hover:underline dark:text-blue-400"
               >
                 URL Parameter Inspector
               </a>
@@ -1306,7 +1306,7 @@ const DeepLinkQRGenerator: React.FC = () => {
             <li>
               <a
                 href="/base64-decode"
-                className="text-blue-600 hover:underline"
+                className="text-blue-600 hover:underline dark:text-blue-400"
               >
                 Text Base64 Decoder
               </a>
@@ -1316,13 +1316,13 @@ const DeepLinkQRGenerator: React.FC = () => {
 
         {/* My Collection */}
         {savedQRCodes.length > 0 && (
-          <div className="mt-8 border-t border-gray-200 pt-6">
+          <div className="mt-8 border-t border-gray-200 pt-6 dark:border-gray-700">
             <h2 className="text-xl font-semibold mb-4">My Collection</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               {savedQRCodes.map((code) => (
                 <div
                   key={code.id}
-                  className="bg-white p-4 rounded-md border border-gray-200"
+                  className="bg-white p-4 rounded-md border border-gray-200 dark:bg-gray-800 dark:border-gray-700"
                 >
                   <div className="flex justify-between items-center mb-2">
                     <h3 className="font-medium text-lg">{code.nickname}</h3>

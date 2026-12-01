@@ -594,7 +594,7 @@ const Home: React.FC = () => {
                               {pinnedTools.find(t => t.id === tool.id) ? (
                                 <MdPushPin className="w-4 h-4 text-primary-600" />
                               ) : (
-                                <MdOutlinePushPin className="w-4 h-4 text-gray-600" />
+                                <MdOutlinePushPin className="w-4 h-4 text-gray-600 dark:text-gray-400" />
                               )}
                             </button>
                           </div>

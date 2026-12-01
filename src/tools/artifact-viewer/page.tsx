@@ -10,16 +10,16 @@ export default function App() {
   const [count, setCount] = useState(0);
 
   return (
-    <div className="min-h-screen bg-gray-50 flex flex-col items-center justify-center p-4">
-      <div className="bg-white p-8 rounded-xl shadow-lg w-full max-w-md text-center">
-        <h1 className="text-3xl font-bold text-blue-600 mb-4">
+    <div className="min-h-screen bg-gray-50 flex flex-col items-center justify-center p-4 dark:bg-gray-800/60">
+      <div className="bg-white p-8 rounded-xl shadow-lg w-full max-w-md text-center dark:bg-gray-800">
+        <h1 className="text-3xl font-bold text-blue-600 mb-4 dark:text-blue-400">
           Hello Artifact!
         </h1>
-        <p className="text-gray-600 mb-6">
+        <p className="text-gray-600 mb-6 dark:text-gray-400">
           This is a live React component rendered directly from text.
         </p>
         
-        <div className="text-6xl font-mono font-bold text-gray-800 mb-8">
+        <div className="text-6xl font-mono font-bold text-gray-800 mb-8 dark:text-gray-200">
           {count}
         </div>
 
@@ -29,7 +29,7 @@ export default function App() {
               setCount(c => c - 1);
               console.log('Decreased count to', count - 1);
             }}
-            className="px-6 py-2 bg-red-100 text-red-600 rounded-lg hover:bg-red-200 transition-colors font-medium"
+            className="px-6 py-2 bg-red-100 text-red-600 rounded-lg hover:bg-red-200 transition-colors font-medium dark:bg-red-900/30 dark:text-red-400"
           >
             Decrease
           </button>
@@ -112,7 +112,7 @@ export default function ArtifactViewerPage() {
   }, [info.title]);
 
   return (
-    <div className="bg-gray-50 flex flex-col w-full">
+    <div className="bg-gray-50 flex flex-col w-full dark:bg-gray-800/60">
       {/* 1. Inject JSON-LD (Works for Google even if Client Rendered sometimes, provided it's in the DOM) */}
       <script
         type="application/ld+json"

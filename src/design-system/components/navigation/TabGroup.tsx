@@ -460,19 +460,19 @@ export const TabPanel: React.FC<TabPanelProps> = ({
   id,
   children,
   keepMounted = false,
-  active = false,
+  active,
   isActive: propIsActive,
 }) => {
   // Get tab context
   const context = useContext(TabContext);
   
-  if (!context) {
+  // A panel told explicitly whether it is active does not need a TabGroup around it.
+  if (!context && propIsActive === undefined && active === undefined) {
     throw new Error('TabPanel must be used within a TabGroup');
   }
-  
-  const { activeTab } = context;
+
   // Use propIsActive or active prop if provided, otherwise use context
-  const isActive = propIsActive !== undefined ? propIsActive : (active || activeTab === id);
+  const isActive = propIsActive ?? active ?? context?.activeTab === id;
   
   if (!keepMounted && !isActive) {
     return null;

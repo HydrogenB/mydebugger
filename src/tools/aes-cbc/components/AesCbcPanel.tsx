@@ -170,7 +170,7 @@ export function AesCbcView({
                     type="button"
                     aria-label="Remove"
                     onClick={() => discardSavedKey(idx)}
-                    className="text-red-600"
+                    className="text-red-600 dark:text-red-400"
                   >
                     ×
                   </button>
@@ -217,7 +217,7 @@ export function AesCbcView({
                     type="button"
                     aria-label="Remove"
                     onClick={() => discardSavedKey(idx)}
-                    className="text-red-600"
+                    className="text-red-600 dark:text-red-400"
                   >
                     ×
                   </button>

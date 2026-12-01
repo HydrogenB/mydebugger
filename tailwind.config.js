@@ -11,7 +11,7 @@ export default {
     "./index.html",
     "./src/**/*.{js,ts,jsx,tsx}",
   ],
-  darkMode: ['class', "class"], // Enable dark mode with class strategy
+  darkMode: 'class', // Enable dark mode with class strategy
   theme: {
         fontFamily: {
                 sans: ['Inter','Noto Sans Thai','system-ui','-apple-system','Segoe UI','Roboto','Helvetica Neue','Arial'],

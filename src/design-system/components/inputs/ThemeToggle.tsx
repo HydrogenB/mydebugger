@@ -33,7 +33,7 @@ export const ThemeToggle: React.FC<ThemeToggleProps> = ({
     const switchClasses = `
       relative inline-flex h-6 w-11 items-center rounded-full transition-colors
       focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2
-      ${isDarkMode ? 'bg-primary-600' : 'bg-gray-200'}
+      ${isDarkMode ? 'bg-primary-600' : 'bg-gray-200 dark:bg-gray-700'}
       ${className}
     `;
     
@@ -84,7 +84,7 @@ export const ThemeToggle: React.FC<ThemeToggleProps> = ({
               </svg>
             </span>
           ) : (
-            <span className="text-gray-700">
+            <span className="text-gray-700 dark:text-gray-300">
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" className="w-5 h-5">
                 <path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z" />
               </svg>
@@ -104,7 +104,7 @@ export const ThemeToggle: React.FC<ThemeToggleProps> = ({
       size={size}
       onClick={toggleTheme}
       aria-label={label}
-      className={`${className} ${isDarkMode ? 'text-yellow-400 hover:text-yellow-300' : 'text-gray-700 hover:text-gray-900'}`}
+      className={`${className} ${isDarkMode ? 'text-yellow-400 hover:text-yellow-300' : 'text-gray-700 hover:text-gray-900 dark:text-gray-300'}`}
     >
       {showLabel ? label : ''}
     </Button>

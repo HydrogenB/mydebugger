@@ -58,8 +58,8 @@ export default function PushTester() {
   };
 
   const renderPlatformInfo = () => (
-    <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-      <h4 className="font-medium text-blue-900 mb-2">Platform Detection</h4>
+    <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 dark:bg-blue-900/20 dark:border-blue-800">
+      <h4 className="font-medium text-blue-900 mb-2 dark:text-blue-200">Platform Detection</h4>
       <div className="grid grid-cols-2 gap-2 text-sm">
         <div>Browser: <span className="font-mono">{platform.browser}</span></div>
         <div>OS: <span className="font-mono">{platform.os}</span></div>
@@ -69,23 +69,23 @@ export default function PushTester() {
         <div>Vibration: {platform.supportsVibrate ? '✅' : '❌'}</div>
       </div>
       {platform.requiresClickForClose && (
-        <div className="mt-2 text-orange-700 text-sm">
+        <div className="mt-2 text-orange-700 text-sm dark:text-orange-300">
           ⚠️ Safari requires user interaction to close notifications
         </div>
       )}
       
       {/* iOS Safari specific instructions */}
       {platform.browser === 'safari' && platform.os === 'ios' && (
-        <div className="mt-3 p-3 bg-yellow-50 border border-yellow-200 rounded">
-          <h5 className="font-medium text-yellow-800 mb-2">📱 iOS Safari Setup Required</h5>
-          <div className="text-sm text-yellow-700 space-y-1">
+        <div className="mt-3 p-3 bg-yellow-50 border border-yellow-200 rounded dark:bg-yellow-900/20 dark:border-yellow-800">
+          <h5 className="font-medium text-yellow-800 mb-2 dark:text-yellow-300">📱 iOS Safari Setup Required</h5>
+          <div className="text-sm text-yellow-700 space-y-1 dark:text-yellow-300">
             <p>For push notifications on iOS Safari, you must:</p>
             <ol className="list-decimal list-inside ml-2 space-y-1">
               <li>Add this site to your Home Screen</li>
               <li>Open the app from the Home Screen icon</li>
               <li>Grant notification permissions when prompted</li>
             </ol>
-            <div className="mt-2 p-2 bg-yellow-100 rounded text-xs">
+            <div className="mt-2 p-2 bg-yellow-100 rounded text-xs dark:bg-yellow-900/30">
               <strong>To add to Home Screen:</strong><br />
               1. Tap the Share button (□↑)<br />
               2. Scroll and tap "Add to Home Screen"<br />
@@ -97,19 +97,19 @@ export default function PushTester() {
       
       {/* Browser-specific warnings */}
       {platform.browser === 'safari' && platform.os !== 'ios' && (
-        <div className="mt-2 text-blue-700 text-sm bg-blue-50 border border-blue-200 rounded p-2">
+        <div className="mt-2 text-blue-700 text-sm bg-blue-50 border border-blue-200 rounded p-2 dark:bg-blue-900/20 dark:border-blue-800 dark:text-blue-300">
           ℹ️ Desktop Safari: Push notifications work but some advanced features may be limited
         </div>
       )}
       
       {platform.browser === 'firefox' && (
-        <div className="mt-2 text-green-700 text-sm bg-green-50 border border-green-200 rounded p-2">
+        <div className="mt-2 text-green-700 text-sm bg-green-50 border border-green-200 rounded p-2 dark:bg-green-900/20 dark:border-green-800 dark:text-green-300">
           ✅ Firefox: Full Web Push support with all features
         </div>
       )}
       
       {(platform.browser === 'chrome' || platform.browser === 'edge') && (
-        <div className="mt-2 text-green-700 text-sm bg-green-50 border border-green-200 rounded p-2">
+        <div className="mt-2 text-green-700 text-sm bg-green-50 border border-green-200 rounded p-2 dark:bg-green-900/20 dark:border-green-800 dark:text-green-300">
           ✅ {platform.browser === 'chrome' ? 'Chrome' : 'Edge'}: Full Web Push support with all features
         </div>
       )}
@@ -125,7 +125,7 @@ export default function PushTester() {
             <li className="flex items-center gap-2">
               <span>{support.secure ? '✅' : '❌'}</span>
               <span>Secure Context (HTTPS)</span>
-              {!support.secure && <span className="text-red-600 text-xs">(Required for Web Push)</span>}
+              {!support.secure && <span className="text-red-600 text-xs dark:text-red-400">(Required for Web Push)</span>}
             </li>
             <li className="flex items-center gap-2">
               <span>{support.serviceWorker ? '✅' : '❌'}</span>
@@ -150,7 +150,7 @@ export default function PushTester() {
           <div className="flex items-center justify-between">
             <div>
               <p className="font-medium">Permission Status</p>
-              <p className="text-sm text-gray-600">
+              <p className="text-sm text-gray-600 dark:text-gray-400">
                 Status: <span className="font-mono">{typeof Notification !== 'undefined' ? Notification.permission : 'unavailable'}</span>
               </p>
             </div>
@@ -173,11 +173,11 @@ export default function PushTester() {
           </div>
           
           {typeof Notification !== 'undefined' && Notification.permission === 'denied' && (
-            <div className="bg-red-50 border border-red-200 rounded p-3">
-              <p className="text-red-700 text-sm">
+            <div className="bg-red-50 border border-red-200 rounded p-3 dark:bg-red-900/20 dark:border-red-800">
+              <p className="text-red-700 text-sm dark:text-red-300">
                 ❌ Notifications are blocked. To enable:
               </p>
-              <ul className="text-red-600 text-xs mt-1 list-disc list-inside">
+              <ul className="text-red-600 text-xs mt-1 list-disc list-inside dark:text-red-400">
                 <li>Click the 🔒 or ℹ️ icon in your browser's address bar</li>
                 <li>Set "Notifications" to "Allow"</li>
                 <li>Reload the page</li>
@@ -186,8 +186,8 @@ export default function PushTester() {
           )}
           
           {typeof Notification !== 'undefined' && Notification.permission === 'granted' && (
-            <div className="bg-green-50 border border-green-200 rounded p-3">
-              <p className="text-green-700 text-sm">
+            <div className="bg-green-50 border border-green-200 rounded p-3 dark:bg-green-900/20 dark:border-green-800">
+              <p className="text-green-700 text-sm dark:text-green-300">
                 ✅ Notifications are enabled and ready to use!
               </p>
             </div>
@@ -208,12 +208,12 @@ export default function PushTester() {
           />
           
           {!vapidKey && (
-            <div className="bg-blue-50 border border-blue-200 rounded p-3">
-              <p className="text-blue-700 text-sm mb-2">
+            <div className="bg-blue-50 border border-blue-200 rounded p-3 dark:bg-blue-900/20 dark:border-blue-800">
+              <p className="text-blue-700 text-sm mb-2 dark:text-blue-300">
                 💡 Need a VAPID key for testing? Use this sample key:
               </p>
               <div className="flex gap-2">
-                <code className="text-xs bg-white p-2 rounded border flex-1 break-all">
+                <code className="text-xs bg-white p-2 rounded border flex-1 break-all dark:bg-gray-800">
                   BEl62iUYgUivxIkv69yViEuiBIa40HI0DLzx-SaBhLNdsbT6nOEYRSqGhE03c9NXbM6Zg8YDGu9C0qNqx5R_EJw
                 </code>
                 <Button
@@ -224,7 +224,7 @@ export default function PushTester() {
                   Use Sample
                 </Button>
               </div>
-              <p className="text-blue-600 text-xs mt-1">
+              <p className="text-blue-600 text-xs mt-1 dark:text-blue-400">
                 Note: This is for testing only. Generate your own keys for production use.
               </p>
             </div>
@@ -248,8 +248,8 @@ export default function PushTester() {
           </div>
           
           {!support.secure && (
-            <div className="bg-red-50 border border-red-200 rounded p-3">
-              <p className="text-red-700 text-sm">
+            <div className="bg-red-50 border border-red-200 rounded p-3 dark:bg-red-900/20 dark:border-red-800">
+              <p className="text-red-700 text-sm dark:text-red-300">
                 ⚠️ Web Push requires a secure context (HTTPS). This may not work on HTTP.
               </p>
             </div>
@@ -470,13 +470,13 @@ export default function PushTester() {
       <Card.Header title="Notification Actions" />
       <Card.Body className="space-y-4">
         {!platform.supportsActions ? (
-          <div className="text-orange-600 bg-orange-50 border border-orange-200 rounded p-3">
+          <div className="text-orange-600 bg-orange-50 border border-orange-200 rounded p-3 dark:bg-orange-900/20 dark:border-orange-800 dark:text-orange-400">
             ⚠️ Actions are not supported on this platform
           </div>
         ) : (
           <>
             <div className="flex justify-between items-center">
-              <p className="text-sm text-gray-600">Actions allow users to respond directly from the notification</p>
+              <p className="text-sm text-gray-600 dark:text-gray-400">Actions allow users to respond directly from the notification</p>
               <Button
                 onClick={addAction}
                 isDisabled={(payload.actions?.length || 0) >= 2}
@@ -487,7 +487,7 @@ export default function PushTester() {
             </div>
             
             {payload.actions?.map((action, index) => (
-              <div key={index} className="border border-gray-200 rounded-lg p-3 space-y-2">
+              <div key={index} className="border border-gray-200 rounded-lg p-3 space-y-2 dark:border-gray-700">
                 <div className="flex justify-between items-center">
                   <h5 className="font-medium">Action {index + 1}</h5>
                   <Button
@@ -592,7 +592,7 @@ export default function PushTester() {
           </div>
         </div>
 
-        <div className="bg-gray-50 border border-gray-200 rounded p-3">
+        <div className="bg-gray-50 border border-gray-200 rounded p-3 dark:bg-gray-800/60 dark:border-gray-700">
           <h5 className="font-medium mb-2">Header Info</h5>
           <ul className="text-sm space-y-1">
             <li><strong>TTL:</strong> Time to live for message delivery</li>
@@ -610,9 +610,9 @@ export default function PushTester() {
         <Card.Header title="Send Notification" />
         <Card.Body className="space-y-4">
           {validationErrors.length > 0 && (
-            <div className="bg-red-50 border border-red-200 rounded p-3">
-              <h5 className="font-medium text-red-800 mb-1">Validation Errors:</h5>
-              <ul className="text-sm text-red-700 list-disc list-inside">
+            <div className="bg-red-50 border border-red-200 rounded p-3 dark:bg-red-900/20 dark:border-red-800">
+              <h5 className="font-medium text-red-800 mb-1 dark:text-red-300">Validation Errors:</h5>
+              <ul className="text-sm text-red-700 list-disc list-inside dark:text-red-300">
                 {validationErrors.map((error, i) => (
                   <li key={i}>{error}</li>
                 ))}
@@ -654,19 +654,19 @@ export default function PushTester() {
       {subscription && (
         <>
           <Collapsible title="🌐 cURL Example">
-            <pre className="text-xs whitespace-pre-wrap break-all bg-gray-50 p-3 rounded border font-mono">
+            <pre className="text-xs whitespace-pre-wrap break-all bg-gray-50 p-3 rounded border font-mono dark:bg-gray-800/60">
               {generateCurlExample()}
             </pre>
           </Collapsible>
 
           <Collapsible title="📱 Push Subscription">
-            <pre className="text-xs whitespace-pre-wrap break-all bg-gray-50 p-3 rounded border font-mono">
+            <pre className="text-xs whitespace-pre-wrap break-all bg-gray-50 p-3 rounded border font-mono dark:bg-gray-800/60">
               {JSON.stringify(subscription, null, 2)}
             </pre>
           </Collapsible>
 
           <Collapsible title="📦 Current Payload">
-            <pre className="text-xs whitespace-pre-wrap bg-gray-50 p-3 rounded border font-mono">
+            <pre className="text-xs whitespace-pre-wrap bg-gray-50 p-3 rounded border font-mono dark:bg-gray-800/60">
               {JSON.stringify(sendMode === 'fcm-v1' ? {
                 notification: payload,
                 headers,
@@ -687,17 +687,17 @@ export default function PushTester() {
       <Card.Header title="Status & Logs" />
       <Card.Body className="space-y-4">
         <div className="grid grid-cols-3 gap-4 text-sm">
-          <div className={`p-3 rounded ${registration ? 'bg-green-50 border border-green-200' : 'bg-gray-50 border border-gray-200'}`}>
+          <div className={`p-3 rounded ${registration ? 'bg-green-50 border border-green-200 dark:bg-green-900/20 dark:border-green-800' : 'bg-gray-50 border border-gray-200 dark:bg-gray-800/60 dark:border-gray-700'}`}>
             <div className="font-medium">{registration ? '✅' : '⬜'} Service Worker</div>
-            <div className="text-xs text-gray-600">Registration Status</div>
+            <div className="text-xs text-gray-600 dark:text-gray-400">Registration Status</div>
           </div>
-          <div className={`p-3 rounded ${subscription ? 'bg-green-50 border border-green-200' : 'bg-gray-50 border border-gray-200'}`}>
+          <div className={`p-3 rounded ${subscription ? 'bg-green-50 border border-green-200 dark:bg-green-900/20 dark:border-green-800' : 'bg-gray-50 border border-gray-200 dark:bg-gray-800/60 dark:border-gray-700'}`}>
             <div className="font-medium">{subscription ? '✅' : '⬜'} Push Subscription</div>
-            <div className="text-xs text-gray-600">Subscription Status</div>
+            <div className="text-xs text-gray-600 dark:text-gray-400">Subscription Status</div>
           </div>
-          <div className={`p-3 rounded ${status === 'notified' ? 'bg-green-50 border border-green-200' : 'bg-gray-50 border border-gray-200'}`}>
+          <div className={`p-3 rounded ${status === 'notified' ? 'bg-green-50 border border-green-200 dark:bg-green-900/20 dark:border-green-800' : 'bg-gray-50 border border-gray-200 dark:bg-gray-800/60 dark:border-gray-700'}`}>
             <div className="font-medium">{status === 'notified' ? '✅' : '⬜'} Notification Sent</div>
-            <div className="text-xs text-gray-600">Send Status</div>
+            <div className="text-xs text-gray-600 dark:text-gray-400">Send Status</div>
           </div>
         </div>
         
@@ -708,7 +708,7 @@ export default function PushTester() {
         </div>
         
         <Collapsible title="📋 Activity Logs">
-          <div className="bg-gray-50 p-3 rounded border max-h-48 overflow-y-auto">
+          <div className="bg-gray-50 p-3 rounded border max-h-48 overflow-y-auto dark:bg-gray-800/60">
             <pre className="text-xs whitespace-pre-wrap">
               {logs.length > 0 ? logs.join('\n') : 'No activity yet...'}
             </pre>
@@ -721,7 +721,7 @@ export default function PushTester() {
   return (
     <div className="space-y-6">
       {/* Section Navigation */}
-      <div className="flex flex-wrap gap-2 border-b border-gray-200 pb-4">
+      <div className="flex flex-wrap gap-2 border-b border-gray-200 pb-4 dark:border-gray-700">
         {sections.map((section) => (
           <Button
             key={section.id}

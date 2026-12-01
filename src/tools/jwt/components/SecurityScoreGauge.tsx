@@ -23,11 +23,11 @@ const getSecurityScoreColor = (score: number): string => {
 };
 
 const getBadgeColor = (score: number): string => {
-  if (score >= 90) return 'bg-green-100 text-green-800';
-  if (score >= 80) return 'bg-green-50 text-green-600';
-  if (score >= 60) return 'bg-yellow-100 text-yellow-800';
-  if (score >= 40) return 'bg-orange-100 text-orange-800';
-  return 'bg-red-100 text-red-800';
+  if (score >= 90) return 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300';
+  if (score >= 80) return 'bg-green-50 text-green-600 dark:bg-green-900/20 dark:text-green-400';
+  if (score >= 60) return 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300';
+  if (score >= 40) return 'bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-300';
+  return 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300';
 };
 
 export const SecurityScoreGauge: React.FC<SecurityScoreGaugeProps> = ({ score }) => {
@@ -46,7 +46,7 @@ export const SecurityScoreGauge: React.FC<SecurityScoreGaugeProps> = ({ score })
           {score}/100 - {scoreText}
         </div>
       </div>
-      <div className="h-2 w-full bg-gray-200 rounded-full overflow-hidden">
+      <div className="h-2 w-full bg-gray-200 rounded-full overflow-hidden dark:bg-gray-700">
         <div 
           className={`h-full ${gaugeColor} rounded-full transition-all duration-500 ease-in-out`}
           style={{ width: filledWidth }}

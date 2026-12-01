@@ -572,9 +572,9 @@ export function OneLinkInspector() {
                         )}
                       >
                         {check.passed ? (
-                          <CheckCircle2 className="w-5 h-5 text-green-600 flex-shrink-0" />
+                          <CheckCircle2 className="w-5 h-5 text-green-600 flex-shrink-0 dark:text-green-400" />
                         ) : (
-                          <XCircle className="w-5 h-5 text-red-600 flex-shrink-0" />
+                          <XCircle className="w-5 h-5 text-red-600 flex-shrink-0 dark:text-red-400" />
                         )}
                         <div>
                           <p className={clsx(
@@ -614,7 +614,7 @@ export function OneLinkInspector() {
                 <div className="space-y-4">
                   <div className="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg p-4 mb-4">
                     <div className="flex items-start gap-2">
-                      <AlertTriangle className="w-5 h-5 text-yellow-600 flex-shrink-0 mt-0.5" />
+                      <AlertTriangle className="w-5 h-5 text-yellow-600 flex-shrink-0 mt-0.5 dark:text-yellow-400" />
                       <div>
                         <p className="text-sm text-yellow-800 dark:text-yellow-200 font-medium">
                           Browser Limitation
@@ -639,7 +639,7 @@ export function OneLinkInspector() {
                           className={clsx(
                             'px-3 py-1 rounded text-sm font-medium flex items-center gap-1 transition-colors',
                             copied === `curl-${cmd.platform}`
-                              ? 'bg-green-100 text-green-700'
+                              ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300'
                               : 'bg-gray-200 dark:bg-gray-600 text-gray-700 dark:text-gray-300 hover:bg-gray-300 dark:hover:bg-gray-500'
                           )}
                         >
@@ -703,10 +703,10 @@ export function OneLinkInspector() {
                                 onChange={(e) => updateScenario(scenario.id, { status: e.target.value as TestScenario['status'] })}
                                 className={clsx(
                                   'text-xs px-2 py-1 rounded border-0 font-medium',
-                                  scenario.status === 'pass' && 'bg-green-100 text-green-700',
-                                  scenario.status === 'fail' && 'bg-red-100 text-red-700',
-                                  scenario.status === 'skip' && 'bg-gray-100 text-gray-600',
-                                  (!scenario.status || scenario.status === 'pending') && 'bg-yellow-100 text-yellow-700'
+                                  scenario.status === 'pass' && 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300',
+                                  scenario.status === 'fail' && 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300',
+                                  scenario.status === 'skip' && 'bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400',
+                                  (!scenario.status || scenario.status === 'pending') && 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-300'
                                 )}
                               >
                                 <option value="pending">Pending</option>

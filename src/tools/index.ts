@@ -111,6 +111,23 @@ export const categories: Record<
 // This drives routes, homepage, SEO, and navigation
 const toolRegistry: Tool[] = [
   {
+    id: "mermaid-editor",
+    route: "/mermaid-editor",
+    title: "Mermaid Editor",
+    description: "Full-screen live editor for Mermaid diagrams with PNG/SVG export.",
+    longDescription:
+      "Write Mermaid flowcharts, sequence, class, state, ER, Gantt and more with a live, pannable and zoomable preview. Export PNG/SVG/MMD, copy as image or Markdown, and share via a URL that holds the whole diagram. Runs entirely in your browser.",
+    icon: FormattersIcon,
+    component: lazy(() => import("./mermaid-editor/page")),
+    category: "Formatters",
+    isNew: true,
+    metadata: {
+      keywords: ["mermaid", "diagram", "flowchart", "sequence diagram", "uml", "editor", "live"],
+      relatedTools: ["csvtomd"],
+    },
+    uiOptions: { showExamples: false, fullWidth: true },
+  },
+  {
     id: "artifact-viewer",
     route: "/artifact-viewer",
     title: "Artifact Viewer",

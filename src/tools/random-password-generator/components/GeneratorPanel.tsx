@@ -314,7 +314,7 @@ export const GeneratorPanel: React.FC = () => {
                     </button>
                   </div>
                   {noCharSetSelected && (
-                    <p className="mt-1.5 text-xs text-red-600">Select at least one character set.</p>
+                    <p className="mt-1.5 text-xs text-red-600 dark:text-red-400">Select at least one character set.</p>
                   )}
                 </div>
               </div>

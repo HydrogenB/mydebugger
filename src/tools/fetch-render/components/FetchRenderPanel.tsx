@@ -110,7 +110,7 @@ export function FetchRenderView({
           <div className="flex gap-2 justify-end">
             <Button onClick={run} isLoading={loading} disabled={loading || !url}>Fetch &amp; Render</Button>
           </div>
-          {error && <div className="text-red-600" aria-live="polite">{error}</div>}
+          {error && <div className="text-red-600 dark:text-red-400" aria-live="polite">{error}</div>}
 
           {srcDoc && (
             <iframe ref={iframeRef} srcDoc={srcDoc} title="render" className="w-full h-64 border" />
