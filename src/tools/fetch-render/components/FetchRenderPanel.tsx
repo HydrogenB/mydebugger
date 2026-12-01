@@ -113,7 +113,7 @@ export function FetchRenderView({
           {error && <div className="text-red-600 dark:text-red-400" aria-live="polite">{error}</div>}
 
           {srcDoc && (
-            <iframe ref={iframeRef} srcDoc={srcDoc} title="render" className="w-full h-64 border" />
+            <iframe ref={iframeRef} srcDoc={srcDoc} sandbox="allow-scripts" title="render" className="w-full h-64 border" />
           )}
 
           {(status || redirectChain.length > 0) && (
