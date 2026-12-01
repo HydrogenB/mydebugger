@@ -388,7 +388,8 @@ export default function MermaidEditorPage() {
     const canvas = document.createElement('canvas');
     canvas.width = size.width;
     canvas.height = size.height;
-    const ctx = canvas.getContext('2d');
+    // CPU-backed canvas: Safari 27 cannot read pixels back from a GPU canvas (InvalidStateError / null blob).
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
     if (!ctx) throw new Error('Canvas not supported');
     ctx.fillStyle = theme === 'dark' ? '#333333' : '#ffffff';
     ctx.fillRect(0, 0, size.width, size.height);
