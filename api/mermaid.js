@@ -19,11 +19,19 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 
 let browserPromise = null;
 let mermaidSource = null;
+let thaiFontCss = null;
+
+// Thai glyphs come from an embedded web font: fontconfig on Vercel does not see fonts added at runtime,
+// so a page-level @font-face is the only placement that works everywhere. Latin uses Chromium's own fonts.
+const fontCss = async () => {
+  thaiFontCss ??= `@font-face{font-family:"Noto Sans Thai";font-weight:100 900;src:url(data:font/ttf;base64,${
+    (await readFile(path.join(here, '_fonts', 'NotoSansThai.ttf'))).toString('base64')}) format("truetype");}`;
+  return thaiFontCss;
+};
+const FONT_STACK = '"Noto Sans Thai", "Open Sans", Arial, sans-serif';
 
 const launch = async () => {
   if (process.platform === 'linux') {
-    await chromium.font(path.join(here, '_fonts', 'NotoSans.ttf'));
-    await chromium.font(path.join(here, '_fonts', 'NotoSansThai.ttf'));
     return puppeteer.launch({
       args: chromium.args,
       defaultViewport: { width: 1200, height: 800, deviceScaleFactor: 2 },
@@ -53,9 +61,12 @@ export const render = async ({ code, format, theme }) => {
   const page = await browser.newPage();
   try {
     await page.setJavaScriptEnabled(true);
-    await page.setContent('<!doctype html><html><head><meta charset="utf-8"></head><body style="margin:0;background:transparent"></body></html>');
+    const css = await fontCss();
+    await page.setContent(`<!doctype html><html><head><meta charset="utf-8"><style>${css}</style></head><body style="margin:0;background:transparent"></body></html>`);
+    // Text is measured during layout, so the font must be ready before Mermaid runs.
+    await page.evaluate(() => document.fonts.load('16px "Noto Sans Thai"', 'ทดสอบ'));
     await page.addScriptTag({ content: mermaidSource });
-    const svg = await page.evaluate(async (src, th) => {
+    const svg = await page.evaluate(async (src, th, stack) => {
       window.mermaid.initialize({
         startOnLoad: false,
         theme: th,
@@ -64,14 +75,15 @@ export const render = async ({ code, format, theme }) => {
         maxEdges: 500,
         htmlLabels: false,
         flowchart: { htmlLabels: false },
-        fontFamily: '"Noto Sans", "Noto Sans Thai", sans-serif',
+        fontFamily: stack,
       });
       await window.mermaid.parse(src);
       const out = await window.mermaid.render('diagram', src);
       return out.svg;
-    }, code, theme);
+    }, code, theme, FONT_STACK);
     if (format === 'svg') return { type: 'image/svg+xml; charset=utf-8', body: svg };
-    await page.setContent(`<!doctype html><html><body style="margin:0;display:inline-block;background:${theme === 'dark' ? '#333' : '#fff'}">${svg}</body></html>`);
+    await page.setContent(`<!doctype html><html><head><style>${css}</style></head><body style="margin:0;display:inline-block;background:${theme === 'dark' ? '#333' : '#fff'}">${svg}</body></html>`);
+    await page.evaluate(() => document.fonts.ready);
     await page.evaluate(() => {
       const el = document.querySelector('svg');
       const vb = el.viewBox.baseVal;
